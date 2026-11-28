@@ -624,7 +624,7 @@ const weekSixRemainingGames: Record<string, Record<string, number>> = {
     "Rui Hachimura": 1,
     "Derrick Jones Jr.": 1,
     "Jakob Poeltl": 1,
-    "Mo Bamba": 0,
+    "Mo Bamba": 1,
     "Naz Reid": 1,
     "Ryan Rollins": 1,
     "Luka Dončić": 1,
@@ -660,7 +660,8 @@ const weekSixRows = computed(() => categories.map((category, index) => {
   const leftTeam = weekSixForecast.value.left
   const rightTeam = weekSixForecast.value.right
   const left = leftTeam.values[index]; const right = rightTeam.values[index]
-  const result = index === 8 ? right - left : left - right
+  const difference = index === 8 ? right - left : left - right
+  const result = Math.abs(difference) < 1e-9 ? 0 : difference
   return {
     category,
     left: formatProjection(left, index),
@@ -673,7 +674,7 @@ const weekSixRows = computed(() => categories.map((category, index) => {
     edge: result === 0 ? '平手' : `${result > 0 ? '阿肥加班幹大事' : 'ALOMAR'} +${Math.abs(result).toFixed(index < 2 ? 4 : 1)}`,
   }
 }))
-const weekSixSummary = computed(() => ({ left: weekSixRows.value.filter(row => row.winner === 'left').length, right: weekSixRows.value.filter(row => row.winner === 'right').length }))
+const weekSixSummary = computed(() => ({ left: weekSixRows.value.filter(row => row.winner === 'left').length, right: weekSixRows.value.filter(row => row.winner === 'right').length, ties: weekSixRows.value.filter(row => row.winner === 'tie').length }))
 const activeWeekSixDetail = ref<'left' | 'right' | null>(null)
 const activeWeekSixTeam = computed(() => activeWeekSixDetail.value === 'left' ? weekSixForecast.value.left : weekSixForecast.value.right)
 
@@ -819,11 +820,11 @@ const weiWeekFiveSummary = computed(() => ({ left: weiWeekFiveRows.value.filter(
         <div class="sprint-details"><div class="projection-detail-tabs"><button type="button" :class="{ active: activeWeekFiveDetail === 'left' }" @click="activeWeekFiveDetail = activeWeekFiveDetail === 'left' ? null : 'left'">查看 {{ weekFiveRosterForecast.left.team }} 的剩餘球員明細</button><button type="button" :class="{ active: activeWeekFiveDetail === 'right' }" @click="activeWeekFiveDetail = activeWeekFiveDetail === 'right' ? null : 'right'">查看 {{ weekFiveRosterForecast.right.team }} 的剩餘球員明細</button></div><section v-if="activeWeekFiveDetail" class="projection-roster"><h3>{{ activeWeekFiveTeam.team }} · 剩餘賽程球員乘算明細</h3><div class="projection-table-wrap"><table><thead><tr><th>球員</th><th>NBA</th><th>位置</th><th>剩餘 GP</th><th>3PTM</th><th>PTS</th><th>REB</th><th>AST</th><th>ST</th><th>BLK</th><th>TO</th></tr></thead><tbody><tr v-for="player in activeWeekFiveTeam.players" :key="`week-five-${player.name}`"><th>{{ player.name }}</th><td>{{ player.nba }}</td><td>{{ player.slot }}</td><td>{{ player.gp }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 0).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 1).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 2).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 3).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 4).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 5).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 6).toFixed(1) }}</td></tr></tbody></table></div></section></div>
       </section>
       <section v-if="forecastOnly" class="sprint-lab next-week-lab" aria-labelledby="week-six-title">
-        <div class="sprint-heading"><div><p class="eyebrow">WEEK 6 · TWO DAYS LEFT</p><h2 id="week-six-title">阿肥 vs ALOMAR｜本週戰力推演</h2></div><p>已更新至台灣時間 11/28（Yahoo 11/27）完賽累計，推估 Yahoo 11/28–11/29（台灣時間 11/29–11/30）最後兩天。依剩餘日期名單納入所有非 IL 球員，包含 BN：阿肥 14 場、ALOMAR 13 場。Fox 已回歸；ALOMAR 新增 Dort、Clowney。Stewart、Barrett 與對手的 LeBron、Irving、Morant 在 IL 不計；Mo Bamba 已標示 O，依指定按缺陣計 0 場；阿肥週日 12 人有賽程但僅能上 11 人，指定 Jordan Goodwin 坐板凳、計 0 場。兩人的剩餘預估皆已扣除，已賽實績保留。</p></div>
+        <div class="sprint-heading"><div><p class="eyebrow">WEEK 6 · TWO DAYS LEFT</p><h2 id="week-six-title">阿肥 vs ALOMAR｜本週戰力推演</h2></div><p>已更新至台灣時間 11/28（Yahoo 11/27）完賽累計，推估 Yahoo 11/28–11/29（台灣時間 11/29–11/30）最後兩天。依剩餘日期名單納入所有非 IL 球員，包含 BN：阿肥 14 場、ALOMAR 14 場。Fox 已回歸；ALOMAR 新增 Dort、Clowney。Stewart、Barrett 與對手的 LeBron、Irving、Morant 在 IL 不計；Mo Bamba 週日仍有機會出賽，依指定恢復計入 1 場；阿肥週日 12 人有賽程但僅能上 11 人，指定 Jordan Goodwin 坐板凳、計 0 場。Goodwin 的剩餘預估已扣除，兩人已賽實績保留。</p></div>
         <div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{ active: weekSixSource === 'season' }" @click="weekSixSource = 'season'">整季平均</button><button type="button" :class="{ active: weekSixSource === 'last14' }" @click="weekSixSource = 'last14'">最近 14 天平均</button></div><p>{{ weekSixSource === 'season' ? '已賽數據為 Yahoo 實績；剩餘賽程以整季場均加總。' : '已賽數據為 Yahoo 實績；剩餘賽程改以最近 14 天場均加總。Ingram 以本季復出後 2 場實績估算，樣本較少。' }}</p></div>
         <div class="sprint-status"><span><b>{{ weekSixForecast.left.team }}</b> · 已賽 {{ weekSixLive['阿肥加班幹大事'].gp }} ＋ 剩 {{ weekSixForecast.left.remainingGp }} ＝ {{ weekSixForecast.left.gp }} GP</span><strong>WEEK 6</strong><span><b>{{ weekSixForecast.right.team }}</b> · 已賽 {{ weekSixLive.ALOMAR.gp }} ＋ 剩 {{ weekSixForecast.right.remainingGp }} ＝ {{ weekSixForecast.right.gp }} GP</span></div>
         <div class="sprint-table-wrap"><table class="sprint-table week-six-table"><thead><tr><th>項目</th><th>{{ weekSixForecast.left.team }}<small>目前</small></th><th>剩餘預估</th><th>最終預測</th><th>{{ weekSixForecast.right.team }}<small>目前</small></th><th>剩餘預估</th><th>最終預測</th><th>預測差距</th></tr></thead><tbody><tr v-for="row in weekSixRows" :key="`week-six-${row.category}`"><th>{{ row.category }}</th><td>{{ row.leftCurrent }}</td><td class="sprint-add">+{{ row.leftAdd }}</td><td :class="{ winner: row.winner === 'left' }">{{ row.left }}</td><td>{{ row.rightCurrent }}</td><td class="sprint-add">+{{ row.rightAdd }}</td><td :class="{ winner: row.winner === 'right' }">{{ row.right }}</td><td><span :class="['sprint-edge', row.winner]">{{ row.edge }}</span></td></tr></tbody></table></div>
-        <div class="sprint-result"><span>預測對位</span><strong>{{ weekSixSummary.left }} : {{ weekSixSummary.right }}</strong><b>{{ weekSixSummary.left === weekSixSummary.right ? '平手' : (weekSixSummary.left > weekSixSummary.right ? weekSixForecast.left.team : weekSixForecast.right.team) + ' 優勢' }}</b></div>
+        <div class="sprint-result"><span>預測對位</span><strong>{{ weekSixSummary.left }} : {{ weekSixSummary.right }}<small v-if="weekSixSummary.ties">（{{ weekSixSummary.ties }} 項平手）</small></strong><b>{{ weekSixSummary.left === weekSixSummary.right ? '平手' : (weekSixSummary.left > weekSixSummary.right ? weekSixForecast.left.team : weekSixForecast.right.team) + ' 優勢' }}</b></div>
         <div class="sprint-details"><div class="projection-detail-tabs"><button type="button" :class="{ active: activeWeekSixDetail === 'left' }" @click="activeWeekSixDetail = activeWeekSixDetail === 'left' ? null : 'left'">查看 {{ weekSixForecast.left.team }} 的球員乘算明細</button><button type="button" :class="{ active: activeWeekSixDetail === 'right' }" @click="activeWeekSixDetail = activeWeekSixDetail === 'right' ? null : 'right'">查看 {{ weekSixForecast.right.team }} 的球員乘算明細</button></div><section v-if="activeWeekSixDetail" class="projection-roster"><h3>{{ activeWeekSixTeam.team }} · Week 6 球員乘算明細</h3><div class="projection-table-wrap"><table><thead><tr><th>球員</th><th>NBA</th><th>位置</th><th>預計 GP</th><th>3PTM</th><th>PTS</th><th>REB</th><th>AST</th><th>ST</th><th>BLK</th><th>TO</th></tr></thead><tbody><tr v-for="player in activeWeekSixTeam.players" :key="`week-six-player-${player.name}`"><th>{{ player.name }}</th><td>{{ player.nba }}</td><td>{{ player.slot }}</td><td>{{ player.gp }}</td><td>{{ (player.stats[0] * player.gp).toFixed(1) }}</td><td>{{ (player.stats[1] * player.gp).toFixed(1) }}</td><td>{{ (player.stats[2] * player.gp).toFixed(1) }}</td><td>{{ (player.stats[3] * player.gp).toFixed(1) }}</td><td>{{ (player.stats[4] * player.gp).toFixed(1) }}</td><td>{{ (player.stats[5] * player.gp).toFixed(1) }}</td><td>{{ (player.stats[6] * player.gp).toFixed(1) }}</td></tr></tbody></table></div></section></div>
       </section>
       <section v-if="false" class="sprint-lab" aria-labelledby="sprint-title">
