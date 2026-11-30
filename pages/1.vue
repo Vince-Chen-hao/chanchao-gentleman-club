@@ -1,6 +1,6 @@
 <template>
   <main class="private-forecast-page">
-    <iframe src="/paymeforwin?view=forecast" title="未來戰力預測：阿肥加班幹大事對ALOMAR" />
+    <iframe src="/paymeforwin?view=forecast&revision=week7" title="未來戰力預測：阿肥加班幹大事對螞蟻雄兵閃身步絕地大反擊" />
   </main>
 </template>
 
