@@ -1,97 +1,15 @@
 <script setup lang="ts">
-type TeamWeek = { team: string; gp: number; fgm: string; ftm: string; stats: string[] }
+import { canonicalTeam, currentWeekData, currentWeeks, latestCurrentWeek } from '../data/season-reports'
 
 const route = useRoute()
 const forecastOnly = computed(() => route.query.view === 'forecast')
 const categories = ['FG%', 'FT%', '3PTM', 'PTS', 'REB', 'AST', 'ST', 'BLK', 'TO']
-const weekOne: TeamWeek[] = [
-  { team: '阿肥加班幹大事', gp: 41, fgm: '214/447', ftm: '121/161', stats: ['.479', '.752', '47', '596', '195', '138', '41', '26', '81'] },
-  { team: 'Gyuumao', gp: 39, fgm: '193/413', ftm: '108/142', stats: ['.467', '.761', '47', '541', '180', '111', '46', '18', '73'] },
-  { team: '字母主委', gp: 39, fgm: '224/422', ftm: '95/127', stats: ['.531', '.748', '50', '593', '214', '133', '34', '27', '69'] },
-  { team: '台北胯下大暖流艦隊', gp: 41, fgm: '166/352', ftm: '94/124', stats: ['.472', '.758', '42', '468', '203', '81', '39', '31', '65'] },
-  { team: '浪子踢球', gp: 42, fgm: '170/363', ftm: '78/99', stats: ['.468', '.788', '68', '486', '205', '146', '50', '38', '96'] },
-  { team: '傻逼維特向前衝', gp: 42, fgm: '229/522', ftm: '100/127', stats: ['.439', '.787', '64', '622', '249', '149', '49', '24', '111'] },
-  { team: '卡店老闆的斑馬PSA10', gp: 42, fgm: '205/453', ftm: '98/133', stats: ['.453', '.737', '59', '567', '217', '117', '33', '28', '68'] },
-  { team: '尬電鮪魚', gp: 34, fgm: '174/403', ftm: '112/140', stats: ['.432', '.800', '50', '510', '198', '116', '37', '25', '72'] },
-  { team: '哈利吸K', gp: 38, fgm: '197/419', ftm: '98/130', stats: ['.470', '.754', '69', '561', '200', '116', '35', '15', '67'] },
-  { team: 'Wintersoldier', gp: 41, fgm: '187/424', ftm: '106/135', stats: ['.441', '.785', '63', '543', '167', '104', '39', '25', '50'] },
-  { team: 'ALOMAR', gp: 43, fgm: '208/451', ftm: '99/129', stats: ['.461', '.767', '73', '588', '226', '138', '39', '14', '81'] },
-  { team: 'Wei Too Strong', gp: 45, fgm: '232/485', ftm: '106/137', stats: ['.478', '.774', '47', '617', '255', '110', '50', '27', '72'] },
-  { team: '蟻人快歸來', gp: 41, fgm: '175/380', ftm: '107/125', stats: ['.461', '.856', '47', '504', '154', '93', '41', '23', '68'] },
-  { team: '80年次男性', gp: 35, fgm: '164/367', ftm: '103/129', stats: ['.447', '.798', '44', '475', '172', '171', '35', '15', '74'] },
-]
-const weekTwo: TeamWeek[] = [
-  { team: '阿肥加班幹大事', gp: 48, fgm: '234/528', ftm: '128/164', stats: ['.443', '.780', '71', '667', '252', '185', '43', '29', '93'] },
-  { team: '浪子踢球', gp: 48, fgm: '192/452', ftm: '97/117', stats: ['.425', '.829', '65', '546', '247', '146', '50', '41', '109'] },
-  { team: '字母主委', gp: 46, fgm: '213/441', ftm: '66/96', stats: ['.483', '.688', '49', '541', '224', '158', '43', '22', '77'] },
-  { team: '卡店老闆的斑馬PSA10', gp: 47, fgm: '278/579', ftm: '126/160', stats: ['.480', '.787', '85', '767', '258', '135', '36', '31', '82'] },
-  { team: '傻逼維特向前衝', gp: 39, fgm: '226/464', ftm: '119/136', stats: ['.487', '.875', '63', '634', '216', '147', '39', '26', '87'] },
-  { team: '哈利吸K', gp: 46, fgm: '215/490', ftm: '115/147', stats: ['.439', '.782', '81', '626', '268', '135', '49', '30', '88'] },
-  { team: 'Gyuumao', gp: 46, fgm: '246/496', ftm: '106/130', stats: ['.496', '.815', '79', '677', '240', '148', '49', '24', '76'] },
-  { team: '尬電鮪魚', gp: 43, fgm: '234/491', ftm: '107/145', stats: ['.477', '.738', '87', '662', '278', '151', '39', '38', '81'] },
-  { team: 'ALOMAR', gp: 45, fgm: '211/449', ftm: '90/108', stats: ['.470', '.833', '76', '588', '214', '147', '41', '23', '78'] },
-  { team: '台北胯下大暖流艦隊', gp: 37, fgm: '172/336', ftm: '84/101', stats: ['.512', '.832', '58', '486', '180', '77', '30', '19', '61'] },
-  { team: 'Wei Too Strong', gp: 45, fgm: '206/458', ftm: '82/106', stats: ['.450', '.774', '63', '557', '213', '127', '47', '13', '45'] },
-  { team: '蟻人快歸來', gp: 45, fgm: '192/410', ftm: '74/106', stats: ['.468', '.698', '55', '513', '155', '102', '36', '22', '70'] },
-  { team: 'Wintersoldier', gp: 48, fgm: '235/514', ftm: '108/134', stats: ['.457', '.806', '88', '666', '181', '127', '37', '20', '80'] },
-  { team: '80年次男性', gp: 51, fgm: '229/525', ftm: '177/213', stats: ['.436', '.831', '67', '702', '241', '201', '40', '20', '97'] },
-]
-const weekThree: TeamWeek[] = [
-  { team: '阿肥加班幹大事', gp: 48, fgm: '236/510', ftm: '144/195', stats: ['.463', '.738', '68', '684', '233', '159', '38', '21', '73'] },
-  { team: '哈利吸K', gp: 47, fgm: '186/427', ftm: '88/125', stats: ['.436', '.704', '72', '532', '214', '145', '34', '20', '76'] },
-  { team: '字母主委', gp: 46, fgm: '255/538', ftm: '110/145', stats: ['.474', '.759', '66', '686', '251', '182', '43', '39', '96'] },
-  { team: 'Gyuumao', gp: 49, fgm: '230/548', ftm: '139/176', stats: ['.420', '.790', '63', '662', '277', '177', '53', '20', '81'] },
-  { team: '浪子踢球', gp: 47, fgm: '183/421', ftm: '79/100', stats: ['.435', '.790', '69', '514', '225', '137', '54', '36', '83'] },
-  { team: '尬電鮪魚', gp: 45, fgm: '235/498', ftm: '119/146', stats: ['.472', '.815', '78', '667', '246', '140', '40', '30', '76'] },
-  { team: '傻逼維特向前衝', gp: 45, fgm: '245/536', ftm: '116/159', stats: ['.457', '.730', '70', '676', '245', '180', '40', '19', '94'] },
-  { team: '80年次男性屬羊', gp: 46, fgm: '212/475', ftm: '125/155', stats: ['.446', '.806', '66', '615', '237', '186', '44', '23', '95'] },
-  { team: '卡店老闆的斑馬PSA10', gp: 52, fgm: '258/547', ftm: '148/186', stats: ['.472', '.796', '65', '729', '287', '162', '46', '50', '91'] },
-  { team: '台北胯下大暖流艦隊', gp: 46, fgm: '190/365', ftm: '88/114', stats: ['.521', '.772', '53', '521', '222', '77', '28', '33', '62'] },
-  { team: 'ALOMAR', gp: 42, fgm: '256/551', ftm: '117/145', stats: ['.465', '.807', '87', '716', '203', '148', '42', '26', '89'] },
-  { team: '螞蟻雄兵閃身步絕地大反擊', gp: 45, fgm: '216/448', ftm: '130/153', stats: ['.482', '.850', '51', '613', '211', '109', '35', '14', '54'] },
-  { team: 'Wei Too Strong', gp: 48, fgm: '195/411', ftm: '86/103', stats: ['.474', '.835', '52', '528', '230', '146', '49', '18', '67'] },
-  { team: 'Wintersoldier', gp: 48, fgm: '256/597', ftm: '149/185', stats: ['.429', '.805', '96', '757', '234', '157', '36', '26', '92'] },
-]
-const weekFour: TeamWeek[] = [
-  { team: '字母主委', gp: 46, fgm: '248/473', ftm: '113/158', stats: ['.524', '.715', '58', '667', '267', '159', '30', '42', '78'] },
-  { team: '浪子踢球', gp: 47, fgm: '200/444', ftm: '110/125', stats: ['.450', '.880', '91', '601', '232', '138', '40', '35', '73'] },
-  { team: '阿肥加班幹大事', gp: 50, fgm: '291/584', ftm: '104/134', stats: ['.498', '.776', '77', '763', '241', '176', '48', '21', '70'] },
-  { team: '傻逼維特向前衝', gp: 47, fgm: '257/550', ftm: '108/139', stats: ['.467', '.777', '75', '697', '239', '160', '44', '27', '94'] },
-  { team: 'Gyuumao', gp: 50, fgm: '265/575', ftm: '119/143', stats: ['.461', '.832', '91', '740', '263', '170', '43', '20', '91'] },
-  { team: '卡店老闆的斑馬PSA10', gp: 50, fgm: '265/578', ftm: '137/168', stats: ['.458', '.815', '88', '755', '256', '166', '49', '38', '78'] },
-  { team: '哈利吸K', gp: 48, fgm: '204/471', ftm: '142/170', stats: ['.433', '.835', '83', '633', '178', '170', '47', '22', '82'] },
-  { team: 'ALOMAR', gp: 46, fgm: '254/540', ftm: '106/138', stats: ['.470', '.768', '105', '719', '231', '166', '42', '39', '87'] },
-  { team: 'Wei Too Strong', gp: 50, fgm: '213/440', ftm: '98/123', stats: ['.484', '.797', '55', '579', '261', '163', '52', '23', '56'] },
-  { team: '螞蟻雄兵閃身步絕地大反擊', gp: 46, fgm: '167/361', ftm: '88/107', stats: ['.463', '.822', '40', '462', '140', '107', '32', '18', '48'] },
-  { team: 'Wintersoldier', gp: 50, fgm: '233/515', ftm: '124/149', stats: ['.452', '.832', '67', '657', '206', '131', '40', '29', '90'] },
-  { team: '台北胯下大暖流艦隊', gp: 52, fgm: '195/383', ftm: '86/114', stats: ['.509', '.754', '67', '543', '248', '104', '27', '31', '59'] },
-  { team: '80年次男性屬羊', gp: 50, fgm: '243/528', ftm: '167/195', stats: ['.460', '.856', '82', '735', '227', '197', '41', '19', '84'] },
-  { team: '尬電鮪魚', gp: 44, fgm: '230/482', ftm: '93/119', stats: ['.477', '.782', '75', '628', '226', '124', '43', '33', '90'] },
-]
-const weekFive: TeamWeek[] = [
-  { team: '字母主委', gp: 48, fgm: '210/416', ftm: '93/117', stats: ['.505', '.795', '62', '575', '219', '135', '40', '38', '74'] },
-  { team: '哈利吸K', gp: 50, fgm: '244/557', ftm: '92/129', stats: ['.438', '.713', '95', '675', '248', '152', '49', '26', '97'] },
-  { team: '浪子踢球', gp: 50, fgm: '184/411', ftm: '47/66', stats: ['.448', '.712', '55', '470', '263', '159', '52', '30', '81'] },
-  { team: '卡店老闆的斑馬PSA10', gp: 53, fgm: '302/641', ftm: '123/153', stats: ['.471', '.804', '84', '811', '292', '169', '44', '23', '94'] },
-  { team: '傻逼維特向前衝', gp: 45, fgm: '220/461', ftm: '104/130', stats: ['.477', '.800', '67', '611', '179', '147', '44', '20', '84'] },
-  { team: 'ALOMAR', gp: 46, fgm: '231/522', ftm: '106/141', stats: ['.443', '.752', '72', '640', '250', '176', '43', '22', '90'] },
-  { team: '阿肥加班幹大事', gp: 45, fgm: '234/467', ftm: '101/124', stats: ['.501', '.815', '69', '638', '242', '160', '37', '22', '88'] },
-  { team: 'Wei Too Strong', gp: 49, fgm: '192/401', ftm: '88/109', stats: ['.479', '.807', '59', '531', '214', '134', '59', '25', '68'] },
-  { team: 'Gyuumao', gp: 41, fgm: '222/500', ftm: '100/142', stats: ['.444', '.704', '84', '628', '208', '168', '33', '16', '76'] },
-  { team: '台北胯下大暖流艦隊', gp: 50, fgm: '198/375', ftm: '73/104', stats: ['.528', '.702', '45', '514', '230', '110', '44', '21', '61'] },
-  { team: '螞蟻雄兵閃身步絕地大反擊', gp: 45, fgm: '195/388', ftm: '106/131', stats: ['.503', '.809', '46', '542', '206', '116', '39', '23', '51'] },
-  { team: 'Wintersoldier', gp: 48, fgm: '273/550', ftm: '114/143', stats: ['.496', '.797', '90', '752', '221', '128', '29', '24', '90'] },
-  { team: '80年次男性', gp: 48, fgm: '254/557', ftm: '140/180', stats: ['.456', '.778', '93', '741', '246', '226', '57', '24', '97'] },
-  { team: '尬電鮪魚', gp: 52, fgm: '301/615', ftm: '117/145', stats: ['.489', '.807', '115', '834', '280', '174', '47', '28', '95'] },
-]
-
+const combinedRange = `WEEK ${currentWeeks[0]}–${latestCurrentWeek}`
+const completedTeamStats = currentWeeks.flatMap(week => currentWeekData[week].stats)
 const split = (value: string) => value.split('/').map(Number) as [number, number]
-const canonicalTeam = (team: string) => ({
-  '蟻人快歸來': '螞蟻雄兵閃身步絕地大反擊',
-  '80年次男性': '80年次男性屬羊',
-}[team] || team)
-const combined = weekFive.map(current => {
-  const entries = [weekOne, weekTwo, weekThree, weekFour, weekFive].map(week => week.find(entry => canonicalTeam(entry.team) === canonicalTeam(current.team))!)
+const combined = currentWeekData[latestCurrentWeek].stats.map(current => {
+  const teamKey = canonicalTeam(current.team)
+  const entries = completedTeamStats.filter(entry => canonicalTeam(entry.team) === teamKey)
   const shooting = entries.map(entry => ({ fg: split(entry.fgm), ft: split(entry.ftm) }))
   const sums = current.stats.slice(2).map((_, index) => entries.reduce((total, entry) => total + Number(entry.stats[index + 2]), 0))
   return {
@@ -104,21 +22,15 @@ const combined = weekFive.map(current => {
     ],
   }
 })
-type MatchupPeriod = 'combined' | 'weekOne' | 'weekTwo' | 'weekThree' | 'weekFour' | 'weekFive'
+type MatchupPeriod = 'combined' | keyof typeof currentWeekData
 type MatchupTeam = { team: string; gp: number; stats: number[] }
-const normalizeWeek = (entries: TeamWeek[]): MatchupTeam[] => entries.map(entry => ({ team: canonicalTeam(entry.team), gp: entry.gp, stats: entry.stats.map(Number) }))
-const weeklyMatchupData = { weekOne: normalizeWeek(weekOne), weekTwo: normalizeWeek(weekTwo), weekThree: normalizeWeek(weekThree), weekFour: normalizeWeek(weekFour), weekFive: normalizeWeek(weekFive) }
 const matchupPeriods: { id: MatchupPeriod; label: string; caption: string }[] = [
-  { id: 'combined', label: '五週合計', caption: 'WEEK 1–5 · COMBINED' },
-  { id: 'weekOne', label: 'WEEK 1', caption: 'WEEK 1 · FINAL' },
-  { id: 'weekTwo', label: 'WEEK 2', caption: 'WEEK 2 · FINAL' },
-  { id: 'weekThree', label: 'WEEK 3', caption: 'WEEK 3 · FINAL' },
-  { id: 'weekFour', label: 'WEEK 4', caption: 'WEEK 4 · FINAL' },
-  { id: 'weekFive', label: 'WEEK 5', caption: 'WEEK 5 · FINAL' },
+  { id: 'combined', label: `${currentWeeks.length} 週合計`, caption: `${combinedRange} · COMBINED` },
+  ...currentWeeks.map(week => ({ id: week, label: `WEEK ${week}`, caption: currentWeekData[week].label })),
 ]
-const ranks = combined.map(entry => categories.map((_, index) => {
-  const sorted = [...combined].sort((a, b) => index === 8 ? a.stats[index] - b.stats[index] : b.stats[index] - a.stats[index])
-  return sorted.findIndex(item => item.team === entry.team) + 1
+const ranks = combined.map(entry => entry.stats.map((value, index) => {
+  const betterTeams = combined.filter(other => index === 8 ? other.stats[index] < value : other.stats[index] > value)
+  return betterTeams.length + 1
 }))
 const playerCards = combined.map((entry, entryIndex) => ({
   ...entry,
@@ -149,19 +61,24 @@ const selectedRankDetails = computed(() => categories.map((category, index) => (
 const selectPlayer = (team: string) => { selectedTeam.value = team; isRankModalOpen.value = true }
 const closeRankModal = () => { isRankModalOpen.value = false }
 const selectedMatchupPeriod = ref<MatchupPeriod>('combined')
-const matchupTeams = computed<MatchupTeam[]>(() => selectedMatchupPeriod.value === 'combined' ? combined : weeklyMatchupData[selectedMatchupPeriod.value])
+const matchupTeams = computed<MatchupTeam[]>(() => {
+  const period = selectedMatchupPeriod.value
+  if (period === 'combined') return combined
+  return currentWeekData[period].stats.map(entry => ({ team: entry.team, gp: entry.gp, stats: entry.stats.map(Number) }))
+})
 const activeMatchupPeriod = computed(() => matchupPeriods.find(period => period.id === selectedMatchupPeriod.value)!)
 const leftTeam = ref(combined[0].team)
 const rightTeam = ref(combined[1].team)
-const matchupGames = computed(() => {
-  const left = matchupTeams.value.find(team => team.team === leftTeam.value)!
-  const right = matchupTeams.value.find(team => team.team === rightTeam.value)!
-  return { left: left.gp, right: right.gp }
-})
+const matchupTeam = (name: string) => {
+  const key = canonicalTeam(name)
+  return matchupTeams.value.find(entry => canonicalTeam(entry.team) === key)!
+}
+const leftMatchup = computed(() => matchupTeam(leftTeam.value))
+const rightMatchup = computed(() => matchupTeam(rightTeam.value))
 const formatStat = (value: number, index: number) => index < 2 ? value.toFixed(3).replace(/^0/, '') : String(value)
 const comparisonRows = computed(() => {
-  const left = matchupTeams.value.find(team => team.team === leftTeam.value)!
-  const right = matchupTeams.value.find(team => team.team === rightTeam.value)!
+  const left = leftMatchup.value
+  const right = rightMatchup.value
   return categories.map((category, index) => {
     const leftValue = left.stats[index]
     const rightValue = right.stats[index]
@@ -770,14 +687,14 @@ const weiWeekFiveSummary = computed(() => ({ left: weiWeekFiveRows.value.filter(
   </nav>
   <main id="analysis" class="analysis-page" :class="{ 'forecast-only': forecastOnly }">
     <section v-if="!forecastOnly" class="analysis-hero wrap">
-      <p class="eyebrow">2026–27 SEASON · NOW UNDERWAY</p>
-      <h1>本季戰報，正式開打</h1>
-      <p>每週對戰、九項分類排名與整季交手紀錄，會從這裡開始逐週累積。</p>
+      <p class="eyebrow">2026–27 SEASON · {{ combinedRange }}</p>
+      <h1>本季戰力分析</h1>
+      <p>查看 14 支球隊截至第 {{ latestCurrentWeek }} 週的九項排名，或選兩隊比較單週表現。</p>
     </section>
     <section class="analysis-board wrap">
       <template v-if="!forecastOnly">
-      <div class="analysis-heading"><div><p class="eyebrow ink">WEEK 1–5 · COMBINED DATA</p><h2>全員九項戰力圖</h2></div><p>五週原始數據合併後再排名。FG% 與 FT% 以總命中／總出手加權計算；TO 越低越強。</p></div>
-      <div class="analysis-method"><span>14 TEAMS</span><span>5 WEEKS</span><span>9 CATEGORIES</span><span>14 RANK LEVELS</span><span>點雷達開啟完整名次</span></div>
+      <div class="analysis-heading"><div><p class="eyebrow ink">{{ combinedRange }} · COMBINED DATA</p><h2>全員九項戰力圖</h2></div><p>依 {{ currentWeeks.length }} 週累計數據排名，同值並列。FG% 和 FT% 用累計命中數除以出手數，TO 越低排名越前。</p></div>
+      <div class="analysis-method"><span>14 TEAMS</span><span>{{ currentWeeks.length }} WEEKS</span><span>9 CATEGORIES</span><span>14 RANK LEVELS</span><span>點雷達開啟完整名次</span></div>
       <div class="analysis-grid">
         <article v-for="(player, playerIndex) in playerCards" :key="player.team" class="analysis-card" :class="{ active: isRankModalOpen && selectedTeam === player.team }" tabindex="0" role="button" :aria-pressed="isRankModalOpen && selectedTeam === player.team" @click="selectPlayer(player.team)" @keydown.enter="selectPlayer(player.team)" @keydown.space.prevent="selectPlayer(player.team)">
           <div class="analysis-card-head"><div><small>TEAM {{ String(playerIndex + 1).padStart(2, '0') }}</small><h3>{{ player.team }}</h3></div><b>{{ player.gp }}<em> GP</em></b></div>
@@ -787,14 +704,14 @@ const weiWeekFiveSummary = computed(() => ({ left: weiWeekFiveRows.value.filter(
       </div>
       <section v-if="isRankModalOpen" class="rank-modal" role="dialog" aria-modal="true" :aria-label="`${selectedPlayer.team} 九項名次`" @click.self="closeRankModal"><div class="rank-modal-panel"><button class="rank-modal-close" type="button" aria-label="關閉完整名次" @click="closeRankModal">×</button><div class="rank-detail-head"><div><p class="eyebrow ink">RANK INSPECTOR · 14 TEAMS</p><h2>{{ selectedPlayer.team }}</h2></div></div><div class="rank-detail-grid"><article v-for="detail in selectedRankDetails" :key="detail.category" :class="['rank-detail-item', { elite: detail.rank <= 3 }]"><span>{{ detail.category }}</span><b>#{{ detail.rank }}</b><small>{{ detail.value }}</small><i :style="{ width: `${rankStrength(detail.rank) * 100}%` }"></i></article></div></div></section>
       <section class="matchup-lab" aria-labelledby="matchup-title">
-        <div class="matchup-heading"><div><p class="eyebrow ink">HEAD TO HEAD · {{ activeMatchupPeriod.caption }}</p><h2 id="matchup-title">雙隊九項對位</h2></div><p>九項總數下直接列出場均；GP 另列於隊伍選擇下方。優勢判定以場均為準，FG%、FT% 直接比較命中率，TO 越低越好。</p></div>
+        <div class="matchup-heading"><div><p class="eyebrow ink">HEAD TO HEAD · {{ activeMatchupPeriod.caption }}</p><h2 id="matchup-title">雙隊九項對位</h2></div><p>單週按九項實績判定勝負。跨週合計時，七項計數數據以場均比較。FG% 和 FT% 比命中率，TO 越低越好。</p></div>
         <div class="matchup-periods" role="tablist" aria-label="對位週次"><button v-for="period in matchupPeriods" :key="period.id" type="button" :class="{ active: selectedMatchupPeriod === period.id }" :aria-selected="selectedMatchupPeriod === period.id" @click="selectedMatchupPeriod = period.id">{{ period.label }}</button></div>
         <div class="team-selectors">
           <label><span>左方隊伍</span><select v-model="leftTeam"><option v-for="team in combined" :key="`left-${team.team}`" :value="team.team">{{ team.team }}</option></select></label>
           <b>VS</b>
           <label><span>右方隊伍</span><select v-model="rightTeam"><option v-for="team in combined" :key="`right-${team.team}`" :value="team.team">{{ team.team }}</option></select></label>
         </div>
-        <div class="matchup-games"><span>{{ leftTeam }} · <b>{{ matchupGames.left }}</b> GP</span><em>本期出賽場次</em><span>{{ rightTeam }} · <b>{{ matchupGames.right }}</b> GP</span></div>
+        <div class="matchup-games"><span>{{ leftTeam }} · <b>{{ leftMatchup.gp }}</b> GP</span><em>本期出賽場次</em><span>{{ rightTeam }} · <b>{{ rightMatchup.gp }}</b> GP</span></div>
         <div class="matchup-table-wrap"><table class="matchup-table"><colgroup><col class="category-col"><col class="score-col"><col class="score-col"><col class="result-col"></colgroup><thead><tr><th>項目</th><th>{{ leftTeam }}</th><th>{{ rightTeam }}</th><th>單項優勢</th></tr></thead><tbody><tr v-for="row in comparisonRows" :key="row.category"><th class="matchup-category">{{ row.category }}</th><td :class="{ winner: row.winner === 'left' }">{{ row.left }}<small v-if="row.leftAverage">場均 {{ row.leftAverage }}</small></td><td :class="{ winner: row.winner === 'right' }">{{ row.right }}<small v-if="row.rightAverage">場均 {{ row.rightAverage }}</small></td><td><span :class="['matchup-result', row.winner]">{{ row.note }}</span></td></tr></tbody></table></div>
         <div class="matchup-final" :class="{ draw: matchupSummary.winner === '平手' }"><span>對戰結果</span><strong>{{ matchupSummary.leftWins }}</strong><strong>{{ matchupSummary.rightWins }}</strong><em aria-hidden="true"></em></div>
       </section>
