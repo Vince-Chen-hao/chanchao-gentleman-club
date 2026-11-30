@@ -240,7 +240,8 @@ const rightProjectionTeam = ref(projectionTeams[1].team)
 const activeProjectionDetail = ref<'left' | 'right' | null>(null)
 const championshipAnswer = '阿肥加班幹大事'
 const championOptions = [...combined.map(entry => entry.team).filter(team => team !== championshipAnswer), championshipAnswer]
-const forecastGate = ref<'quiz' | 'wrong' | 'correct' | 'revealed'>('quiz')
+// `/1` is the private forecast page, so its Week 7 result should be readable immediately.
+const forecastGate = ref<'quiz' | 'wrong' | 'correct' | 'revealed'>('revealed')
 const championGuess = ref('')
 const wrongAttempt = ref(0)
 const chooseChampion = (team: string) => {
