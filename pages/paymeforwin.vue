@@ -112,43 +112,51 @@ const matchupSummary = computed(() => {
 
 type ProjectionPlayer = { name: string; nba: string; slot: string; fgm: number; fga: number; ftm: number; fta: number; stats: number[]; last14?: { fgm: number; fga: number; ftm: number; fta: number; stats: number[] } }
 type ProjectionRange = 'week4' | 'week5' | 'week6' | 'week7'
+// Yahoo Week 7 runs 2026-11-30 through 2026-12-13. Counts were read day-by-day
+// from the league matchup calendar, so the two-week window includes bench players.
 const futureSchedule: Record<string, [number, number, number, number]> = {
-  MIN: [4, 4, 4, 2], SAC: [3, 3, 3, 2], SAS: [4, 3, 4, 2], GSW: [3, 4, 3, 1], LAL: [3, 3, 3, 2], DAL: [3, 3, 4, 2], HOU: [4, 3, 3, 2], DEN: [3, 4, 3, 2], LAC: [3, 3, 4, 2], CLE: [4, 3, 3, 2], NYK: [4, 4, 3, 2], TOR: [4, 3, 3, 2], BKN: [2, 3, 4, 2], POR: [3, 4, 4, 2], IND: [4, 3, 3, 2], ORL: [3, 4, 3, 1], CHA: [3, 2, 3, 2], MEM: [4, 4, 4, 2], MIA: [3, 3, 3, 2], BOS: [3, 4, 3, 2], NOP: [4, 4, 3, 2], OKC: [4, 3, 3, 2], WAS: [4, 4, 2, 2], CHI: [3, 4, 3, 2], PHX: [4, 3, 3, 2], PHI: [3, 4, 3, 2],
+  BKN: [0, 0, 0, 5], CLE: [0, 0, 0, 5], DEN: [0, 0, 0, 5], DET: [0, 0, 0, 4],
+  HOU: [0, 0, 0, 5], LAC: [0, 0, 0, 5], LAL: [0, 0, 0, 4], MEM: [0, 0, 0, 4],
+  MIA: [0, 0, 0, 5], NOP: [0, 0, 0, 5], NYK: [0, 0, 0, 5], ORL: [0, 0, 0, 4],
+  PHI: [0, 0, 0, 4], PHX: [0, 0, 0, 5], SAS: [0, 0, 0, 4], TOR: [0, 0, 0, 5], UTA: [0, 0, 0, 5],
 }
 const projectionTeams: { team: string; players: ProjectionPlayer[] }[] = [
-  { team: "阿肥加班幹大事", players: [
-    {"name":"Jalen Brunson","nba":"NYK","slot":"PG","fgm":9.2,"fga":21.1,"ftm":5.3,"fta":6.6,"stats":[3.1,26.8,3.1,5.9,0.8,0.3,1.9]},
-    {"name":"Ziaire Williams","nba":"LAL","slot":"BN","fgm":3.3,"fga":6.1,"ftm":1,"fta":1.1,"stats":[1.6,9.1,2.2,1.8,1.3,0.1,0.4]},
-    {"name":"De'Aaron Fox","nba":"SAS","slot":"G","fgm":4.2,"fga":8.8,"ftm":3.6,"fta":4.3,"stats":[0.9,12.9,4.1,5.5,1.3,0.4,2.5]},
-    {"name":"Devin Vassell","nba":"SAS","slot":"SF","fgm":3.9,"fga":9.6,"ftm":2.1,"fta":2.4,"stats":[1.4,11.4,3.9,3,1.7,0.3,0.9]},
-    {"name":"Julius Randle","nba":"BKN","slot":"PF","fgm":7,"fga":15,"ftm":5.5,"fta":6.9,"stats":[1.6,21.1,6,4.7,1.1,0.2,3.5]},
-    {"name":"Tari Eason","nba":"HOU","slot":"F","fgm":4,"fga":9.2,"ftm":1.4,"fta":1.5,"stats":[1,10.4,6.1,1.5,0.9,0.9,1.4]},
-    {"name":"Brook Lopez","nba":"LAC","slot":"C","fgm":5.9,"fga":10.7,"ftm":1.6,"fta":2.5,"stats":[1.9,15.4,5.2,2,0.6,0.9,1.1]},
-    {"name":"Luke Kornet","nba":"SAS","slot":"C","fgm":1.3,"fga":2.5,"ftm":0.9,"fta":1.2,"stats":[0,3.4,3.8,1.1,0.1,0.7,0.3]},
-    {"name":"Meleek Thomas","nba":"CLE","slot":"Util","fgm":4.9,"fga":10.6,"ftm":0.4,"fta":0.6,"stats":[2.4,12.7,2.7,1.8,1.4,0.2,1.2]},
-    {"name":"Dylan Cardwell","nba":"SAC","slot":"Util","fgm":2,"fga":3.4,"ftm":1,"fta":2.1,"stats":[0,5,5.6,1.5,0.5,0.9,1.1]},
-    {"name":"Nikola Jokić","nba":"DEN","slot":"Util","fgm":9.4,"fga":17.9,"ftm":4.1,"fta":4.5,"stats":[1.3,24.2,10.4,9.1,1.6,1,3.4]},
-    {"name":"Jalen Suggs","nba":"ORL","slot":"SG","fgm":3.4,"fga":9.1,"ftm":0.9,"fta":1.4,"stats":[1.6,9.3,5.3,4.3,1.3,0.6,2.9]},
-    {"name":"Jarrett Allen","nba":"CLE","slot":"BN","fgm":4.9,"fga":8.1,"ftm":2.5,"fta":3.4,"stats":[0.2,12.6,8.7,1.9,0.6,1.3,1.3]},
-    {"name":"Deni Avdija","nba":"POR","slot":"BN","fgm":8,"fga":15.8,"ftm":6.1,"fta":8.5,"stats":[2.1,24.2,6.2,6.1,1.1,0.4,3.3]},
-    {"name":"RJ Barrett","nba":"TOR","slot":"IL","fgm":8.1,"fga":17.1,"ftm":3.2,"fta":5.3,"stats":[1.5,20.9,6.4,4.3,0.4,0.5,1.9]},
+  { team: '阿肥加班幹大事', players: [
+    { name: 'Jalen Brunson', nba: 'NYK', slot: 'PG', fgm: 8.9, fga: 20.8, ftm: 5.5, fta: 6.7, stats: [2.9, 26.2, 3.1, 6, .8, .3, 2.2] },
+    { name: 'Devin Vassell', nba: 'SAS', slot: 'SG', fgm: 3.9, fga: 10.1, ftm: 2.1, fta: 2.3, stats: [1.6, 11.6, 4.1, 2.8, 1.6, .4, .8] },
+    { name: "De'Aaron Fox", nba: 'SAS', slot: 'G', fgm: 4.1, fga: 8.6, ftm: 3.5, fta: 4.1, stats: [.8, 12.4, 4, 5.5, 1.2, .4, 2.5] },
+    { name: 'Brice Sensabaugh', nba: 'UTA', slot: 'SF', fgm: 4, fga: 8.5, ftm: .8, fta: 1, stats: [1.8, 10.6, 3.7, 1.7, .5, .3, 1.5] },
+    { name: 'Allen Graves', nba: 'TOR', slot: 'PF', fgm: 2.1, fga: 4.6, ftm: .8, fta: 1.1, stats: [.9, 5.8, 3.5, .8, .7, .4, .2] },
+    { name: 'Ziaire Williams', nba: 'LAL', slot: 'F', fgm: 3.1, fga: 5.9, ftm: .9, fta: 1.2, stats: [1.5, 8.6, 2.3, 1.8, 1.1, .1, .5] },
+    { name: 'Brook Lopez', nba: 'LAC', slot: 'C', fgm: 5.4, fga: 10.1, ftm: 1.9, fta: 2.6, stats: [1.7, 14.6, 5.1, 1.7, .4, .8, 1.3] },
+    { name: 'Nikola Jokić', nba: 'DEN', slot: 'C', fgm: 9.4, fga: 18, ftm: 4.2, fta: 4.7, stats: [1.3, 24.2, 10.8, 9.3, 1.5, .9, 3.4] },
+    { name: 'Meleek Thomas', nba: 'CLE', slot: 'Util', fgm: 4.9, fga: 10.3, ftm: .4, fta: .6, stats: [2.3, 12.4, 2.8, 1.8, 1.3, .2, 1.1] },
+    { name: 'Jarrett Allen', nba: 'CLE', slot: 'Util', fgm: 5, fga: 7.9, ftm: 2.4, fta: 3.3, stats: [.2, 12.6, 8.2, 1.7, .7, 1.2, 1.4] },
+    { name: 'Jalen Suggs', nba: 'ORL', slot: 'Util', fgm: 3.2, fga: 9.3, ftm: 1.2, fta: 1.7, stats: [1.3, 8.9, 5.2, 4.8, 1.2, .4, 2.6] },
+    { name: 'Tari Eason', nba: 'HOU', slot: 'BN', fgm: 4, fga: 8.8, ftm: 1.3, fta: 1.4, stats: [1.2, 10.4, 5.7, 1.7, 1, .9, 1.4] },
+    { name: 'Julius Randle', nba: 'BKN', slot: 'BN', fgm: 7.6, fga: 15.4, ftm: 5.4, fta: 6.7, stats: [1.6, 22.2, 6, 4.5, .9, .2, 3.6] },
+    { name: 'Isaiah Stewart', nba: 'MEM', slot: 'BN', fgm: 4.3, fga: 7.2, ftm: 1.1, fta: 1.2, stats: [.9, 10.6, 3.3, .9, .1, 1, 1] },
+    { name: 'Deni Avdija', nba: 'POR', slot: 'IL', fgm: 8.4, fga: 16.4, ftm: 5.8, fta: 8.2, stats: [2.3, 24.9, 6.6, 6.2, 1.1, .4, 3.4] },
+    { name: 'RJ Barrett', nba: 'TOR', slot: 'IL', fgm: 8.1, fga: 17.1, ftm: 3.2, fta: 5.3, stats: [1.5, 20.9, 6.4, 4.3, .4, .5, 1.9] },
   ] },
-  { team: "Wei Too Strong", players: [
-    {"name":"Tyrese Maxey","nba":"PHI","slot":"BN","fgm":8.9,"fga":17.7,"ftm":6.1,"fta":7,"stats":[2.7,26.5,3.3,5.8,1.3,0.5,2]},
-    {"name":"Trey Murphy III","nba":"NOP","slot":"IL","fgm":5.2,"fga":11.1,"ftm":3,"fta":3.5,"stats":[2.3,15.7,4.7,3.3,1.1,0.3,1.5]},
-    {"name":"VJ Edgecombe","nba":"PHI","slot":"BN","fgm":5.3,"fga":11.5,"ftm":1.3,"fta":1.7,"stats":[1.7,13.6,6.5,3.9,1.7,0.4,1.3]},
-    {"name":"Jaime Jaquez Jr.","nba":"MIL","slot":"SF","fgm":5.3,"fga":11.6,"ftm":2.5,"fta":3.3,"stats":[1.9,15,5.1,3,0.7,0.1,2.1]},
-    {"name":"Sidy Cissoko","nba":"POR","slot":"Util","fgm":2.5,"fga":5.4,"ftm":1.5,"fta":2.1,"stats":[1.3,7.9,3.8,2,0.6,0.3,0.7]},
-    {"name":"Keldon Johnson","nba":"SAS","slot":"F","fgm":3.3,"fga":6.9,"ftm":1.8,"fta":2.4,"stats":[0.3,8.7,5.6,2.3,0.8,0,1.1]},
-    {"name":"Isaiah Jackson","nba":"LAC","slot":"C","fgm":3.5,"fga":5.9,"ftm":1,"fta":1.5,"stats":[0.2,8.1,5.2,1.9,1.2,1.1,1.5]},
-    {"name":"Robert Williams III","nba":"POR","slot":"C","fgm":2.8,"fga":4.3,"ftm":1,"fta":1.2,"stats":[0,6.5,6.6,1.3,0.8,1,0.9]},
-    {"name":"Anthony Davis","nba":"WAS","slot":"Util","fgm":9.7,"fga":18.4,"ftm":5.1,"fta":6.3,"stats":[0.7,25.3,10.1,2.1,1.1,1.1,2.1]},
-    {"name":"Brandin Podziemski","nba":"GSW","slot":"PG","fgm":5.5,"fga":12.3,"ftm":2.4,"fta":3.3,"stats":[2.4,15.8,4.7,3.6,1.1,0.5,1.4]},
-    {"name":"Quenton Jackson","nba":"IND","slot":"Util","fgm":3.4,"fga":7.1,"ftm":1.5,"fta":1.8,"stats":[1.1,9.4,3.6,3,1.4,0.2,1.4]},
-    {"name":"Dyson Daniels","nba":"ATL","slot":"G","fgm":4.3,"fga":8.8,"ftm":0.8,"fta":1.4,"stats":[0.2,9.6,7.6,5.8,2.9,0.3,1.3]},
-    {"name":"Christian Braun","nba":"DEN","slot":"SG","fgm":5.1,"fga":10.4,"ftm":1.4,"fta":1.8,"stats":[1.6,13.2,4.4,2.4,2.3,0.4,1.1]},
-    {"name":"Draymond Green","nba":"GSW","slot":"PF","fgm":1.3,"fga":3.2,"ftm":0.2,"fta":0.5,"stats":[0.3,3.2,4.7,6.5,0.9,0.9,2.5]},
-    {"name":"Precious Achiuwa","nba":"SAC","slot":"BN","fgm":3.9,"fga":7.3,"ftm":1,"fta":2,"stats":[0.3,9.2,5.9,1,1.1,1,1.2]},
+  { team: '螞蟻雄兵閃身步絕地大反擊', players: [
+    { name: 'Austin Reaves', nba: 'LAL', slot: 'PG', fgm: 8.1, fga: 15.7, ftm: 5.8, fta: 6.3, stats: [2.5, 24.4, 3.7, 4.4, 1.1, .3, 3.7] },
+    { name: 'Andrew Wiggins', nba: 'MIA', slot: 'SG', fgm: 3.3, fga: 7.5, ftm: 1.2, fta: 1.4, stats: [1.2, 9, 2.8, 1.6, .6, .8, .7] },
+    { name: 'Ausar Thompson', nba: 'DET', slot: 'G', fgm: 4.7, fga: 8.6, ftm: 1.4, fta: 2, stats: [0, 10.8, 8.5, 5.4, 1.5, 1, 2.3] },
+    { name: 'Max Strus', nba: 'LAC', slot: 'SF', fgm: 2.7, fga: 7.6, ftm: .9, fta: 1, stats: [2, 8.3, 3.8, 3, .9, 0, 1] },
+    { name: 'Miles Bridges', nba: 'PHX', slot: 'PF', fgm: 5.3, fga: 11.3, ftm: 1.8, fta: 2.2, stats: [1.6, 13.9, 7.2, 3.2, 1, .6, .7] },
+    { name: 'Jake LaRavia', nba: 'LAL', slot: 'F', fgm: 2.4, fga: 4.9, ftm: .8, fta: 1.3, stats: [1, 6.6, 4.3, 1.9, 1.2, .7, 1.2] },
+    { name: 'John Collins', nba: 'DET', slot: 'C', fgm: 4.1, fga: 8.3, ftm: 1.5, fta: 1.9, stats: [1.4, 11.2, 5.8, .7, .6, .9, 1.3] },
+    { name: 'Yves Missi', nba: 'NOP', slot: 'C', fgm: 2.3, fga: 4.8, ftm: 1, fta: 1.9, stats: [0, 5.7, 9.3, 1.6, .8, 1.4, .9] },
+    { name: 'Dillon Brooks', nba: 'PHX', slot: 'Util', fgm: 5.7, fga: 12.6, ftm: 1.6, fta: 2.3, stats: [1.9, 14.8, 3.8, 2.7, .6, .1, 1.7] },
+    { name: 'Zion Williamson', nba: 'NOP', slot: 'Util', fgm: 8.1, fga: 13.6, ftm: 5.6, fta: 7.3, stats: [.3, 22.1, 5.4, 2.8, 1.7, .6, 2.1] },
+    { name: 'Collin Sexton', nba: 'LAL', slot: 'Util', fgm: 3.8, fga: 8.7, ftm: 2.3, fta: 3.1, stats: [1, 10.8, 1.8, 2.6, .6, .3, 1.4] },
+    { name: 'Mikel Brown Jr.', nba: 'BKN', slot: 'BN', fgm: 4, fga: 10.6, ftm: 2.3, fta: 2.9, stats: [2.1, 12.3, 1.9, 3.6, .7, .1, 2.1] },
+    { name: 'Joel Embiid', nba: 'PHI', slot: 'BN', fgm: 6.2, fga: 15.6, ftm: 7.1, fta: 8.1, stats: [.5, 20, 9.1, 4.1, .9, .9, 2.7] },
+    { name: 'Jerami Grant', nba: 'MEM', slot: 'BN', fgm: 3.7, fga: 7.8, ftm: 1.5, fta: 2, stats: [1.7, 10.6, 1.7, 1.8, .5, .9, 1.2] },
+    { name: 'Anthony Edwards', nba: 'MIN', slot: 'IL', fgm: 12.5, fga: 26, ftm: 3.8, fta: 5, stats: [4.5, 33.3, 4.8, 3.5, 2, .8, 3.5] },
+    { name: 'Kawhi Leonard', nba: 'TOR', slot: 'IL', fgm: 6, fga: 18.5, ftm: 5.5, fta: 5.5, stats: [2, 19.5, 7.5, 1.5, 3.5, .5, 2] },
+    { name: 'Tobias Harris', nba: 'SAS', slot: 'IL', fgm: 0, fga: 0, ftm: 0, fta: 0, stats: [0, 0, 0, 0, 0, 0, 0] },
   ] },
 ]
 const verifiedWeekFiveAverages: Record<'season' | 'last14', Record<string, { fgm: number; fga: number; ftm: number; fta: number; stats: number[] }>> = {
@@ -241,7 +249,7 @@ const chooseChampion = (team: string) => {
   forecastGate.value = 'correct'
   window.setTimeout(() => { forecastGate.value = 'revealed' }, 1250)
 }
-const projectionRangeLabels: Record<ProjectionRange, string> = { week4: 'WEEK 4', week5: 'WEEK 5', week6: 'WEEK 6', week7: 'WEEK 7' }
+const projectionRangeLabels: Record<ProjectionRange, string> = { week4: 'WEEK 4', week5: 'WEEK 5', week6: 'WEEK 6', week7: 'WEEK 7 · 兩週賽程' }
 // Exact NBA Week 5 (2026-11-16 to 2026-11-22) game counts, checked against the weekly schedule.
 // Keep this explicit so a missing club can never silently become 0 games in this matchup.
 const weekFiveGameCounts: Record<string, number> = {
@@ -367,7 +375,7 @@ const projectedPlayersFor = (team: string, range = projectionRange.value) => {
   const live = range === 'week4' ? weekFourLive[team] : undefined
   return projectionTeams.find(entry => entry.team === team)!.players.filter(player => player.slot !== 'IL').map(player => ({
     ...player,
-    slot: weekFiveSlots[player.name] || player.slot,
+    slot: range === 'week7' ? player.slot : weekFiveSlots[player.name] || player.slot,
     gp: live ? (weekFourRemainingGames[team]?.[player.name] || 0) : projectionGameCount(player.nba, range),
   }))
 }
@@ -718,8 +726,8 @@ const weiWeekFiveSummary = computed(() => ({ left: weiWeekFiveRows.value.filter(
       </template>
       <section v-if="forecastOnly" class="projection-lab" aria-labelledby="projection-title">
         <div class="projection-content" :class="{ obscured: forecastGate !== 'revealed' }"><div class="matchup-heading"><div><p class="eyebrow">FUTURE WINDOW · ROSTER MODEL</p><h2 id="projection-title">未來戰力預測</h2></div><p>用本季場均乘上下一週 NBA 賽程；FG%、FT% 則以預估命中與出手加權。此試行版先收錄兩隊。</p></div>
-          <div class="projection-controls"><label><span>預測區間</span><select v-model="projectionRange"><option value="week4">WEEK 4</option><option value="week5">WEEK 5</option><option value="week6">WEEK 6</option><option value="week7">WEEK 7</option></select></label></div>
-          <p class="projection-caption">{{ projectionRangeLabels[projectionRange] }} · 依 2026/11/9–12/6 賽程與目前 Yahoo 名單快照估算；包含 BN、不計 IL，尚未扣除每日排陣與傷病缺賽。</p>
+          <div class="projection-controls"><label><span>預測區間</span><select v-model="projectionRange"><option value="week7">WEEK 7 · 11/30–12/13</option></select></label></div>
+          <p class="projection-caption">{{ projectionRangeLabels[projectionRange] }} · 依 Yahoo 2026/11/30–12/13 賽程與目前名單快照估算；包含 BN、不計 IL。FG%、FT% 以預估命中 ÷ 預估出手加權，未額外扣除傷病缺賽或每日排陣上限。</p>
           <div v-if="projectionRange === 'week4'" class="projection-live"><span>WEEK 4 · FINAL DAY</span><strong>阿肥加班幹大事 <b>6 : 3</b> 80年次男性屬羊</strong><em>已納入 Yahoo 11/14 完賽累計</em></div>
           <div class="team-selectors projection-selectors"><label><span>左方隊伍</span><select v-model="leftProjectionTeam"><option v-for="team in projectionTeams" :key="`projection-left-${team.team}`" :value="team.team">{{ team.team }}</option></select></label><b>VS</b><label><span>右方隊伍</span><select v-model="rightProjectionTeam"><option v-for="team in projectionTeams" :key="`projection-right-${team.team}`" :value="team.team">{{ team.team }}</option></select></label></div>
           <div class="matchup-games projection-games"><span>{{ leftProjectionTeam }} · <b>{{ leftProjection.gp }}</b> 預計總 GP</span><em>{{ projectionRange === 'week4' ? '完賽實績＋最後兩天賽程' : '球員賽程總和' }}</em><span>{{ rightProjectionTeam }} · <b>{{ rightProjection.gp }}</b> 預計總 GP</span></div>
