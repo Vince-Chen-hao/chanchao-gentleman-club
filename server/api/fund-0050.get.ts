@@ -47,8 +47,11 @@ async function loadQuote(): Promise<FundQuote> {
 async function loadHistory() {
   const date = taipeiDate()
   const current = new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(4, 6)) - 1, 1))
-  const previous = new Date(Date.UTC(current.getUTCFullYear(), current.getUTCMonth() - 1, 1))
-  const reportDates = [current, previous].map(month => `${month.getUTCFullYear()}${String(month.getUTCMonth() + 1).padStart(2, '0')}01`)
+  const [startYear, startMonth] = fundPlan.baselineDate.split('-').map(Number)
+  const reportDates: string[] = []
+  for (const month = new Date(Date.UTC(startYear, startMonth - 1, 1)); month <= current; month.setUTCMonth(month.getUTCMonth() + 1)) {
+    reportDates.push(`${month.getUTCFullYear()}${String(month.getUTCMonth() + 1).padStart(2, '0')}01`)
+  }
   const responses = await Promise.all(reportDates.map(async reportDate => {
     const url = `https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=${reportDate}&response=json&stockNo=0050`
     try { return parseDailyHistory(await getJson(url)) } catch { return [] }
