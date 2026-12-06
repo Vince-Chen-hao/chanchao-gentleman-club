@@ -554,16 +554,20 @@ const weekSixLive: Record<string, LiveProjection> = {
     "gp": 30, "fgm": 135, "fga": 281, "ftm": 58, "fta": 79, "stats": [37, 365, 124, 92, 17, 22, 41]
   }
 }
-// Confirmed Yahoo Dec. 7–13 calendar after Dec. 6 games; include BN and exclude IL.
+// Verified against each Yahoo matchup day (Dec. 7–13), including the NBA Cup semifinal/final window.
+// Bench is included; only IL is excluded.
 const weekSixRemainingGames: Record<string, Record<string, number>> = {
   "阿肥加班幹大事": {
-    "Jalen Suggs": 2, "Meleek Thomas": 2, "Jalen Brunson": 2, "Tari Eason": 2,
-    "Deni Avdija": 2, "Brice Sensabaugh": 2, "Brook Lopez": 2, "Jarrett Allen": 2,
-    "Jordan Goodwin": 2, "Julius Randle": 3, "Nikola Jokić": 2, "De'Aaron Fox": 2,
-    "Devin Vassell": 2, "Isaiah Stewart": 2
+    "Jalen Suggs": 3, "Meleek Thomas": 3, "Jalen Brunson": 2, "Tari Eason": 3,
+    "Deni Avdija": 2, "Brice Sensabaugh": 2, "Brook Lopez": 2, "Jarrett Allen": 3,
+    "Jordan Goodwin": 2, "Julius Randle": 3, "Nikola Jokić": 3, "De'Aaron Fox": 1,
+    "Devin Vassell": 1, "Isaiah Stewart": 2
   },
   "螞蟻雄兵閃身步絕地大反擊": {
-    "Andrew Wiggins": 1, "Mikel Brown Jr.": 1, "Yves Missi": 1, "Zion Williamson": 1
+    "Austin Reaves": 1, "Andrew Wiggins": 3, "Ausar Thompson": 1, "Max Strus": 2,
+    "Miles Bridges": 2, "Dillon Brooks": 2, "Joel Embiid": 2, "Sandro Mamukelashvili": 1,
+    "Jake LaRavia": 2, "Zion Williamson": 3, "John Collins": 3, "Mikel Brown Jr.": 4,
+    "Jerami Grant": 1, "Yves Missi": 4
   }
 }
 const weekSixForecast = computed(() => {
