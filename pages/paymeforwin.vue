@@ -551,23 +551,23 @@ const weekSixSource = ref<WeekSixSource>('season')
 const weekSixGames: Record<string, number> = {"PHI":4,"MIL":4,"LAC":4,"MEM":4,"BKN":4,"SAS":4,"PHX":4,"MIN":4,"POR":4,"CHI":3,"CLE":3,"BOS":3,"MIA":3,"CHA":3,"UTA":3,"SAC":3,"NYK":3,"LAL":3,"ORL":3,"DEN":3,"IND":3,"NOP":3,"DET":3,"TOR":3,"HOU":2,"OKC":3,"GSW":3,"ATL":2,"DAL":2,"WAS":2}
 const weekSixLive: Record<string, LiveProjection> = {
   "阿肥加班幹大事": {
-    "gp": 35, "fgm": 172, "fga": 386, "ftm": 86, "fta": 112, "stats": [48, 478, 213, 125, 34, 26, 62]
+    "gp": 38, "fgm": 185, "fga": 411, "ftm": 92, "fta": 121, "stats": [53, 515, 226, 137, 37, 31, 69]
   },
   "螞蟻雄兵閃身步絕地大反擊": {
-    "gp": 40, "fgm": 190, "fga": 390, "ftm": 85, "fta": 111, "stats": [57, 522, 169, 115, 27, 24, 58]
+    "gp": 41, "fgm": 190, "fga": 390, "ftm": 85, "fta": 111, "stats": [57, 522, 169, 115, 27, 24, 58]
   }
 }
-// Yahoo matchup calendar, unplayed U.S. Dec. 8 through Dec. 13.
-// Bench is included; only IL is excluded.
+// Yahoo's starting lineups for unplayed U.S. Dec. 9–13, checked Dec. 9 Taipei.
+// Bench and IL are excluded, with Jerami Grant excluded per the user's instruction.
 const weekSixRemainingGames: Record<string, Record<string, number>> = {
   "阿肥加班幹大事": {
     "Jalen Suggs": 2, "Jalen Brunson": 2, "Tari Eason": 2,
     "Deni Avdija": 2, "Brice Sensabaugh": 2, "Brook Lopez": 2, "Jarrett Allen": 2,
-    "Jordan Goodwin": 2, "Julius Randle": 2, "Nikola Jokić": 2, "De'Aaron Fox": 2,
-    "Devin Vassell": 2, "Isaiah Stewart": 2, "Ryan Kalkbrenner": 2
+    "Jordan Goodwin": 2, "Julius Randle": 2, "Nikola Jokić": 2, "De'Aaron Fox": 1,
+    "Devin Vassell": 1, "Isaiah Stewart": 1, "Ryan Kalkbrenner": 2
   },
   "螞蟻雄兵閃身步絕地大反擊": {
-    "Austin Reaves": 1, "Andrew Wiggins": 2, "Ausar Thompson": 2, "Max Strus": 2,
+    "Austin Reaves": 1, "Andrew Wiggins": 1, "Ausar Thompson": 2, "Max Strus": 1,
     "Miles Bridges": 2, "Dillon Brooks": 2, "Joel Embiid": 2, "Sandro Mamukelashvili": 1,
     "Ryan Conwell": 2, "Zion Williamson": 2, "John Collins": 2, "Mikel Brown Jr.": 2,
     "Jerami Grant": 0, "Ziaire Williams": 1
@@ -760,7 +760,7 @@ const weiWeekFiveSummary = computed(() => ({ left: weiWeekFiveRows.value.filter(
         <div class="sprint-details"><div class="projection-detail-tabs"><button type="button" :class="{ active: activeWeekFiveDetail === 'left' }" @click="activeWeekFiveDetail = activeWeekFiveDetail === 'left' ? null : 'left'">查看 {{ weekFiveRosterForecast.left.team }} 的剩餘球員明細</button><button type="button" :class="{ active: activeWeekFiveDetail === 'right' }" @click="activeWeekFiveDetail = activeWeekFiveDetail === 'right' ? null : 'right'">查看 {{ weekFiveRosterForecast.right.team }} 的剩餘球員明細</button></div><section v-if="activeWeekFiveDetail" class="projection-roster"><h3>{{ activeWeekFiveTeam.team }} · 剩餘賽程球員乘算明細</h3><div class="projection-table-wrap"><table><thead><tr><th>球員</th><th>NBA</th><th>位置</th><th>剩餘 GP</th><th>3PTM</th><th>PTS</th><th>REB</th><th>AST</th><th>ST</th><th>BLK</th><th>TO</th></tr></thead><tbody><tr v-for="player in activeWeekFiveTeam.players" :key="`week-five-${player.name}`"><th>{{ player.name }}</th><td>{{ player.nba }}</td><td>{{ player.slot }}</td><td>{{ player.gp }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 0).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 1).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 2).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 3).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 4).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 5).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 6).toFixed(1) }}</td></tr></tbody></table></div></section></div>
       </section>
       <section v-if="forecastOnly" class="sprint-lab next-week-lab" aria-labelledby="week-six-title">
-        <div class="sprint-heading"><div><p class="eyebrow">WEEK 7 · LIVE OUTLOOK</p><h2 id="week-six-title">阿肥 vs 螞蟻｜詳細戰力推演</h2></div><p>已納入 Yahoo 美國時間 12/7 完賽實績，剩餘場次計算 12/8–12/13。包含板凳、不計 IL，Jerami Grant 不計；球員場均沿用先前核對資料，實際出賽可能改變結果。</p></div>
+        <div class="sprint-heading"><div><p class="eyebrow">WEEK 7 · LIVE OUTLOOK</p><h2 id="week-six-title">阿肥 vs 螞蟻｜詳細戰力推演</h2></div><p>已納入 Yahoo 美國時間 12/8 完賽實績，剩餘場次依雙方目前逐日先發排陣計算，板凳及 IL 不計；螞蟻 12/10 的 Strus 和 Wiggins 在板凳。灰熊目前剩對公鹿 1 場，Jerami Grant 不計，Reaves 有傷情疑慮暫按排陣計入。球員場均沿用先前核對資料，排陣或出賽狀態變動會影響結果。</p></div>
         <div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{ active: weekSixSource === 'season' }" @click="weekSixSource = 'season'">整季平均</button><button type="button" :class="{ active: weekSixSource === 'last14' }" @click="weekSixSource = 'last14'">最近 14 天平均</button></div><p>{{ weekSixSource === 'season' ? '目前實績加上剩餘賽程的整季場均預測，阿肥 12/2 不計。' : '目前實績加上剩餘賽程的近 14 天場均預測；沒有近況樣本則回退整季平均。阿肥 12/2 不計。' }}</p></div>
         <div class="sprint-status"><span><b>{{ weekSixForecast.left.team }}</b> · 已賽 {{ weekSixLive['阿肥加班幹大事'].gp }} ＋ 剩 {{ weekSixForecast.left.remainingGp }} ＝ {{ weekSixForecast.left.gp }} GP</span><strong>WEEK 7</strong><span><b>{{ weekSixForecast.right.team }}</b> · 已賽 {{ weekSixLive['螞蟻雄兵閃身步絕地大反擊'].gp }} ＋ 剩 {{ weekSixForecast.right.remainingGp }} ＝ {{ weekSixForecast.right.gp }} GP</span></div>
         <div class="sprint-table-wrap"><table class="sprint-table week-six-table"><thead><tr><th>項目</th><th>{{ weekSixForecast.left.team }}<small>目前</small></th><th>剩餘預估</th><th>最終預測</th><th>{{ weekSixForecast.right.team }}<small>目前</small></th><th>剩餘預估</th><th>最終預測</th><th>預測差距</th></tr></thead><tbody><tr v-for="row in weekSixRows" :key="`week-six-${row.category}`"><th>{{ row.category }}</th><td>{{ row.leftCurrent }}</td><td class="sprint-add">+{{ row.leftAdd }}</td><td :class="{ winner: row.winner === 'left' }">{{ row.left }}</td><td>{{ row.rightCurrent }}</td><td class="sprint-add">+{{ row.rightAdd }}</td><td :class="{ winner: row.winner === 'right' }">{{ row.right }}</td><td><span :class="['sprint-edge', row.winner]">{{ row.edge }}</span></td></tr></tbody></table></div>
