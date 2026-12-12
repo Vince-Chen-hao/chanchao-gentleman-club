@@ -722,6 +722,44 @@ const weiWeekFiveRows = computed(() => categories.map((category, index) => {
   }
 }))
 const weiWeekFiveSummary = computed(() => ({ left: weiWeekFiveRows.value.filter(row => row.winner === 'left').length, right: weiWeekFiveRows.value.filter(row => row.winner === 'right').length }))
+
+// Week 8 team calendars checked against Yahoo's Dec 14–20 daily matchup pages.
+const weekEightGames: Record<string, number> = { ORL:4, PHX:4, NYK:3, HOU:4, BKN:4, UTA:4, CLE:4, CHA:4, DEN:3, LAC:3, MEM:4, SAS:4, POR:3, TOR:4, OKC:3, ATL:4, NOP:4, CHI:4, MIN:3, MIL:4, MIA:4, IND:3, WAS:4 }
+const winterRoster: {name:string; nba:string; season:number[]; recent:number[]}[] = [
+  {name:'Shai Gilgeous-Alexander',nba:'OKC',season:[11.2,24,6.5,7.7,2.4,31.3,4.3,5.3,.8,.9,2.1],recent:[10.4,24.8,5.4,5.8,2.4,28.6,5.4,7.4,.8,.4,1.8]},
+  {name:'Nickeil Alexander-Walker',nba:'ATL',season:[6.7,16.6,3.9,4.3,3.1,20.3,3.4,2.9,1.1,.4,1.7],recent:[5.2,14,5,5.2,1.8,17.2,3,2.8,.2,.6,1]},
+  {name:'Fred VanVleet',nba:'HOU',season:[4.5,10.6,1.4,1.8,2.7,13,2.7,5.9,1.1,.4,1.1],recent:[3,8,1.8,2.3,2,9.8,2.3,6.8,1,.5,1]},
+  {name:'AJ Dybantsa',nba:'WAS',season:[6.4,14.9,3.5,4.8,1.1,17.4,7.6,3,1.1,.5,2.3],recent:[7.2,15.6,3.4,4.4,1.4,19.2,8.8,2.8,.6,.8,2]},
+  {name:'Jonathan Kuminga',nba:'MIN',season:[4.9,11.2,2.5,3.9,1.5,13.9,5.5,2.8,1,.7,1.8],recent:[5.4,14,3.6,5.2,1.6,16,6,3.2,1.2,.4,1.6]},
+  {name:'Mikal Bridges',nba:'NYK',season:[4.3,9.4,.3,.4,1.3,10.1,3.6,2.7,1,.5,1.3],recent:[6.6,13.2,.2,.4,1.6,15,3,4.8,1.4,.8,1]},
+  {name:'Khaman Maluach',nba:'PHX',season:[3,5,1.7,2.2,.1,7.7,6.2,.8,.4,.9,1.2],recent:[2.6,5.2,2.2,3.2,0,7.4,8.6,.6,.4,1,.8]},
+  {name:'Wendell Carter Jr.',nba:'ORL',season:[4.5,8,2.7,3.6,.9,12.7,8.8,1.5,1,.8,1.5],recent:[5,8,2.6,4.4,.6,13.2,8.8,2,1,.8,1.6]},
+  {name:'Brayden Burries',nba:'MIL',season:[4,9,2.4,3.2,1.1,11.6,5.8,2.6,.8,.2,1.4],recent:[4,9,2.6,3.2,.8,11.4,6.4,3.2,.8,0,.8]},
+  {name:'Jamal Shead',nba:'TOR',season:[2.8,7.2,1.5,2,1,8.2,1.9,6.3,.9,.3,1.7],recent:[3.4,8,2.2,2.8,1,10,1.8,6,.8,.4,1.2]},
+  {name:'Bobby Portis Jr.',nba:'MIA',season:[2.9,7.3,.6,.7,1.3,7.6,5.6,1.2,.7,.3,.9],recent:[2.8,7,.8,.8,1.4,7.8,6.8,.4,1,.2,1.2]},
+  {name:'Jeremiah Fears',nba:'NOP',season:[5.8,14.2,3,3.6,1,15.5,4.6,5.5,1.3,.5,2.8],recent:[4.6,14.6,4.2,5,.6,14,3.6,5.2,1.6,1,1.6]},
+  {name:'Matas Buzelis',nba:'CHI',season:[5.1,11.3,3.4,3.9,2.1,15.8,4.7,2,.4,.9,2],recent:[5.4,12.6,3.6,3.6,2,16.4,4.4,2.8,0,1.4,1.2]},
+  {name:'Kelly Oubre Jr.',nba:'IND',season:[4.6,9.2,2.3,3,1.5,13,3.7,1,.9,.9,.8],recent:[5.2,9,3.2,4,2.4,16,4.6,1,1.6,.6,.6]},
+]
+const weekEightSource = ref<'season'|'last14'>('season')
+const weekEightDetail = ref<'left'|'right'|null>(null)
+const weekEightTeams = computed(() => {
+  const left = projectionTeams[0].players.map(p => ({ name:p.name, nba:p.nba, a:(weekEightSource.value === 'last14' ? latest14[p.name] : latestSeason[p.name]) || latestSeason[p.name] })).filter(p => p.a && weekEightGames[p.nba])
+  const right = winterRoster.map(p => ({name:p.name,nba:p.nba,a:weekEightSource.value === 'last14' ? p.recent : p.season}))
+  const calculate = (players: typeof left) => {
+    const rows = players.map(p => ({ ...p, gp:weekEightGames[p.nba] }))
+    const sum = Array(11).fill(0) as number[]
+    rows.forEach(p => p.a.forEach((n,i) => {sum[i] += n*p.gp}))
+    return {players:rows,gp:rows.reduce((n,p)=>n+p.gp,0),values:[sum[1] ? sum[0]/sum[1] : 0,sum[3] ? sum[2]/sum[3] : 0,...sum.slice(4)]}
+  }
+  return {left:calculate(left),right:calculate(right)}
+})
+const weekEightRows = computed(() => categories.map((category,i) => {
+  const left=weekEightTeams.value.left.values[i], right=weekEightTeams.value.right.values[i]
+  const delta=i===8 ? right-left : left-right
+  return {category,left:formatProjection(left,i),right:formatProjection(right,i),winner:Math.abs(delta)<1e-9?'tie':delta>0?'left':'right', edge:Math.abs(delta)<1e-9?'平手':`${delta>0?'阿肥':'Wintersoldier'} +${Math.abs(delta).toFixed(i<2?4:1)}`}
+}))
+const weekEightScore = computed(() => ({left:weekEightRows.value.filter(r=>r.winner==='left').length,right:weekEightRows.value.filter(r=>r.winner==='right').length,tie:weekEightRows.value.filter(r=>r.winner==='tie').length}))
 </script>
 
 <template>
@@ -805,6 +843,16 @@ const weiWeekFiveSummary = computed(() => ({ left: weiWeekFiveRows.value.filter(
         <div class="matchup-table-wrap next-matchup-table"><table class="matchup-table projection-table"><colgroup><col class="category-col"><col class="score-col"><col class="score-col"><col class="result-col"></colgroup><thead><tr><th>項目</th><th>{{ weiWeekFive.left.team }}</th><th>{{ weiWeekFive.right.team }}</th><th>單項優勢</th></tr></thead><tbody><tr v-for="row in weiWeekFiveRows" :key="`wei-${row.category}`"><th class="matchup-category">{{ row.category }}</th><td :class="{ winner: row.winner === 'left' }">{{ row.left }}</td><td :class="{ winner: row.winner === 'right' }">{{ row.right }}</td><td><span :class="['matchup-result', row.winner]">{{ row.note }}</span></td></tr></tbody></table></div>
         <div class="sprint-result next-matchup-result"><span>預測對位</span><strong>{{ weiWeekFiveSummary.left }} : {{ weiWeekFiveSummary.right }}</strong><b>{{ weiWeekFiveSummary.left > weiWeekFiveSummary.right ? weiWeekFive.left.team : weiWeekFive.right.team }} 優勢</b></div>
         <p class="sprint-footnote">這是對戰前基準線；真正勝負最容易被每日排陣、傷病狀態與週中串流球員改變。</p>
+      </section>
+      <section v-if="forecastOnly" class="sprint-lab next-week-lab" aria-labelledby="week-eight-title">
+        <div class="sprint-heading"><div><p class="eyebrow">WEEK 8 · ROSTER OUTLOOK</p><h2 id="week-eight-title">阿肥 vs Wintersoldier｜下週預測</h2></div><p>美國時間 12/14–12/20；Yahoo 12/12 名單與場均快照。所有非 IL 球員含板凳均按球隊賽程計算，假設每場出賽。</p></div>
+        <div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{active:weekEightSource==='season'}" @click="weekEightSource='season'">整季平均</button><button type="button" :class="{active:weekEightSource==='last14'}" @click="weekEightSource='last14'">最近 14 天平均</button></div><p>下週尚未開始，目前累計皆為 0；FG%、FT% 以預估命中總數 ÷ 出手總數計算，失誤越少越好。</p></div>
+        <div class="sprint-status"><span><b>阿肥加班幹大事</b> · 目前 0 ＋ 賽程 {{ weekEightTeams.left.gp }} 人次</span><strong>WEEK 8</strong><span><b>Wintersoldier</b> · 目前 0 ＋ 賽程 {{ weekEightTeams.right.gp }} 人次</span></div>
+        <div class="sprint-table-wrap"><table class="sprint-table week-six-table"><thead><tr><th>項目</th><th>阿肥目前</th><th>預期新增／最終</th><th>Wintersoldier 目前</th><th>預期新增／最終</th><th>預測差距</th></tr></thead><tbody><tr v-for="row in weekEightRows" :key="row.category"><th>{{ row.category }}</th><td>—</td><td :class="{winner:row.winner==='left'}">{{ row.left }}</td><td>—</td><td :class="{winner:row.winner==='right'}">{{ row.right }}</td><td><span :class="['sprint-edge',row.winner]">{{ row.edge }}</span></td></tr></tbody></table></div>
+        <div class="sprint-result"><span>預測對位</span><strong>{{ weekEightScore.left }} : {{ weekEightScore.right }}<small v-if="weekEightScore.tie">（{{ weekEightScore.tie }} 項平手）</small></strong><b>{{ weekEightScore.left===weekEightScore.right?'平手':weekEightScore.left>weekEightScore.right?'阿肥 優勢':'Wintersoldier 優勢' }}</b></div>
+        <div class="projection-detail-tabs"><button type="button" @click="weekEightDetail=weekEightDetail==='left'?null:'left'">查看阿肥球員明細</button><button type="button" @click="weekEightDetail=weekEightDetail==='right'?null:'right'">查看 Wintersoldier 球員明細</button></div>
+        <section v-if="weekEightDetail" class="projection-roster"><h3>{{ weekEightDetail==='left'?'阿肥':'Wintersoldier' }} · 球員場均與預估新增</h3><div class="projection-table-wrap"><table><thead><tr><th>球員</th><th>NBA</th><th>賽程</th><th>FG 命中/出手場均</th><th>FT 命中/出手場均</th><th>3PTM</th><th>PTS</th><th>REB</th><th>AST</th><th>ST</th><th>BLK</th><th>TO</th></tr></thead><tbody><tr v-for="p in weekEightTeams[weekEightDetail].players" :key="p.name"><th>{{ p.name }}</th><td>{{ p.nba }}</td><td>{{ p.gp }}</td><td>{{ p.a[0] }}/{{ p.a[1] }}</td><td>{{ p.a[2] }}/{{ p.a[3] }}</td><td v-for="i in 7" :key="i">{{ p.a[i+3] }} × {{ p.gp }} = {{ (p.a[i+3]*p.gp).toFixed(1) }}</td></tr></tbody></table></div></section>
+        <p class="sprint-footnote">此為全員可出賽的理論上限：每日先發格位、Yahoo 週出賽上限、傷病與臨場輪休可能降低實際採計人次，因此不代表最終得分或勝率。</p>
       </section>
     </section>
   </main>
