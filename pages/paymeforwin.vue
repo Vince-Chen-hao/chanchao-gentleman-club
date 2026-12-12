@@ -548,29 +548,49 @@ const weekSixAlomarPlayers: ProjectionPlayer[] = [
 ]
 type WeekSixSource = 'season' | 'last14'
 const weekSixSource = ref<WeekSixSource>('season')
+// Yahoo averages captured Dec 12 before the remaining U.S. Dec 12–13 games.
+const latestSeason: Record<string, number[]> = {
+  'Jalen Suggs':[3.1,8.7,1.1,1.5,1.4,8.6,5.3,4.4,1.4,.4,2.9], 'Jordan Goodwin':[2.9,7.4,.5,.6,1.7,8,4.6,2.6,1.2,.1,.8], 'Jalen Brunson':[9.1,21.2,4.8,5.9,2.6,25.7,3,6,.8,.3,2], 'Tari Eason':[3.9,8.3,1.1,1.3,1.1,10.1,5.9,1.6,.9,.9,1.4], 'Deni Avdija':[7.9,16,6,8.4,2.2,24,7.3,6,1,.5,3.7], 'Brice Sensabaugh':[4.3,9.3,.8,1,2,11.4,3.4,1.9,.6,.3,1.5], 'Jarrett Allen':[5.1,8,2.8,3.9,.1,13.1,8.5,1.8,.8,1.3,1.4], 'Ryan Kalkbrenner':[1.7,2.5,1,1.1,0,4.4,4.9,1.4,.4,1,1], 'Nikola Jokić':[9.2,17.5,4.2,4.7,1.4,24,10.9,8.9,1.5,.9,3.6], 'Brook Lopez':[5,9.8,2,2.7,1.7,13.7,5.3,1.7,.6,.9,1.2], 'Isaiah Stewart':[4.1,7.6,1.4,1.7,.8,10.4,4.1,.7,.1,1.1,1.1], 'Julius Randle':[7.6,15.8,5.6,6.7,1.7,22.4,6,4.6,1.1,.1,3.5], 'Devin Vassell':[4.1,10,1.9,2.1,1.8,11.9,3.8,3.1,1.7,.6,.8], 'RJ Barrett':[8,16.8,3.1,5.2,1.5,20.6,6.2,4.2,.4,.5,1.9],
+  'Mikel Brown Jr.':[4.5,11.1,2.3,2.8,2.3,13.6,2,3.7,.7,.1,2.1], 'Andrew Wiggins':[3.1,7.3,1.5,1.7,1.3,9,2.9,1.6,.7,.8,.7], 'Ryan Conwell':[2.5,6.2,1.4,1.6,1.7,8,2,1.5,.8,.1,.9], 'Jerami Grant':[3.7,7.7,1.5,2,1.7,10.6,1.7,1.8,.5,.9,1.2], 'Miles Bridges':[5.3,11.3,1.6,2,1.6,13.9,6.9,3,1,.5,.9], 'Dillon Brooks':[6.6,13.4,1.7,2.3,2.1,17,3.6,2.3,.5,.1,1.8], 'Sandro Mamukelashvili':[3.2,7.3,1.1,1.4,1.3,8.7,4.2,1.5,.8,.5,.8], 'Zion Williamson':[8.5,14.1,5.6,7.6,.5,23.1,5.9,3.1,1.7,.8,2.2], 'John Collins':[4.4,8.8,1.6,2.2,1.7,12.1,5.3,.7,.7,.8,1.3], 'Joel Embiid':[5.9,15,7.2,8.2,.5,19.6,9,4.5,1,1.1,2.7], 'Ziaire Williams':[3.2,6.1,1,1.2,1.8,9.1,2.6,1.5,1,.2,.6], 'Max Strus':[2.5,7.5,.8,.9,1.9,7.8,3.9,3.1,.8,0,1.1], 'Ausar Thompson':[4.7,8.6,1.7,2.4,0,11.2,8.3,5.8,1.5,1.1,2.1], 'Austin Reaves':[8.1,16.6,5.9,6.6,2.3,24.5,3.8,4.7,1.2,.2,3.3]
+}
+const latest14: Record<string, number[]> = {
+  'Jalen Suggs':[3,7.8,.8,1.2,1.6,8.4,6,5,1.6,.2,3.2], 'Jordan Goodwin':[2.6,8,0,0,1.2,6.4,5,2.4,1,0,1.6], 'Jalen Brunson':[10,22.4,2.4,2.8,1.4,23.8,2.6,6,.8,.2,1.6], 'Tari Eason':[3.8,6,.8,1,1.4,9.8,6.2,1.8,.6,1.4,1.2], 'Deni Avdija':[6.2,14.4,6.4,9,2,20.8,9.6,5.2,.8,.6,4.8], 'Brice Sensabaugh':[5.6,12.6,.8,.8,2.8,14.8,2.4,3,1.2,.4,1.4], 'Jarrett Allen':[5.4,8,3.8,5.6,0,14.6,9.6,2.2,1,1.6,1.4], 'Ryan Kalkbrenner':[1.8,2.8,.4,.4,0,4,4.4,1.8,.6,1,.8], 'Nikola Jokić':[8.8,15.8,4.4,4.8,1.6,23.6,11.2,7.4,1.2,.8,4.4], 'Brook Lopez':[3.6,8.8,2.2,2.8,1.4,10.8,6,1.8,1,1,1], 'Isaiah Stewart':[3.6,8.8,2.2,3.2,.6,10,6.4,.4,0,1.2,1.4], 'Julius Randle':[8.2,17.6,6,6.6,2,24.4,6,4.4,1.8,0,3.6], 'Devin Vassell':[4.6,9.6,1.2,1.2,2.6,13,2.8,4.4,2.2,1.4,.8], 'RJ Barrett':[7,13,1,4,2,17,3,3,0,0,1],
+  'Mikel Brown Jr.':[6,12.6,1.8,2.6,2.8,16.6,2,4.4,.6,.2,1.8], 'Andrew Wiggins':[2.4,6.4,2.6,2.8,1.4,8.8,3,1.6,.8,.8,.8], 'Ryan Conwell':[3,6.6,1.6,1.8,2.4,10,2.4,2,.8,.2,1], 'Miles Bridges':[5.6,11.4,.8,1,1.8,13.8,5.6,2.6,.8,.2,1.6], 'Dillon Brooks':[9.8,16.2,2,2.2,3,24.6,2.8,1,.2,0,2.2], 'Sandro Mamukelashvili':[3,5.6,.4,.8,1.8,8.2,3.4,1,.4,.8,.6], 'Zion Williamson':[10.5,16.5,5.8,8.8,1.3,28,7.8,4.8,1.8,1.8,2.5], 'John Collins':[5.6,10.6,2,3.4,2.4,15.6,3.4,.8,1,.2,1.4], 'Joel Embiid':[4.7,12,7.3,8.3,.7,17.3,8.7,6.7,1.3,2,2.7], 'Ziaire Williams':[3.6,7,1,1.4,2.6,10.8,3.6,.6,.6,.4,1], 'Max Strus':[2.2,7.2,.6,.6,1.6,6.6,4.2,3.4,.4,0,1.2], 'Ausar Thompson':[4.8,8.6,2.8,3.8,0,12.4,7.6,7.2,1.4,1.6,1.6], 'Austin Reaves':[8.2,19,6.4,7.4,2,24.8,4,5.4,1.4,0,2.2]
+}
+if (!projectionTeams[0].players.some(p => p.name === 'Ryan Kalkbrenner')) projectionTeams[0].players.push({name:'Ryan Kalkbrenner',nba:'CHA',slot:'C',fgm:0,fga:0,ftm:0,fta:0,stats:[]})
+if (!projectionTeams[1].players.some(p => p.name === 'Ryan Conwell')) projectionTeams[1].players.push({name:'Ryan Conwell',nba:'MIA',slot:'G',fgm:0,fga:0,ftm:0,fta:0,stats:[]})
+if (!projectionTeams[1].players.some(p => p.name === 'Ziaire Williams')) projectionTeams[1].players.push({name:'Ziaire Williams',nba:'LAL',slot:'Util',fgm:0,fga:0,ftm:0,fta:0,stats:[]})
+projectionTeams[0].players = projectionTeams[0].players.filter(p => p.name !== 'Meleek Thomas' && p.name !== 'Jimmy Butler III' && p.name !== "De'Aaron Fox")
+projectionTeams[1].players = projectionTeams[1].players.filter(p => p.name !== 'Jake LaRavia' && p.name !== 'Yves Missi')
+for (const team of projectionTeams) for (const player of team.players) {
+  if (player.name === 'RJ Barrett') player.slot = 'BN'
+  const a = latestSeason[player.name]
+  if (a) Object.assign(player, {fgm:a[0],fga:a[1],ftm:a[2],fta:a[3],stats:a.slice(4)})
+  const b = latest14[player.name]
+  if (b) weekSevenLast14[player.name] = {fgm:b[0],fga:b[1],ftm:b[2],fta:b[3],stats:b.slice(4)}
+}
+delete weekSevenLast14['Jerami Grant']
 const weekSixGames: Record<string, number> = {"PHI":4,"MIL":4,"LAC":4,"MEM":4,"BKN":4,"SAS":4,"PHX":4,"MIN":4,"POR":4,"CHI":3,"CLE":3,"BOS":3,"MIA":3,"CHA":3,"UTA":3,"SAC":3,"NYK":3,"LAL":3,"ORL":3,"DEN":3,"IND":3,"NOP":3,"DET":3,"TOR":3,"HOU":2,"OKC":3,"GSW":3,"ATL":2,"DAL":2,"WAS":2}
 const weekSixLive: Record<string, LiveProjection> = {
   "阿肥加班幹大事": {
-    "gp": 38, "fgm": 185, "fga": 411, "ftm": 92, "fta": 121, "stats": [53, 515, 226, 137, 37, 31, 69]
+    "gp": 49, "fgm": 242, "fga": 538, "ftm": 118, "fta": 151, "stats": [69, 671, 280, 166, 48, 37, 101]
   },
   "螞蟻雄兵閃身步絕地大反擊": {
-    "gp": 41, "fgm": 190, "fga": 390, "ftm": 85, "fta": 111, "stats": [57, 522, 169, 115, 27, 24, 58]
+    "gp": 52, "fgm": 267, "fga": 529, "ftm": 125, "fta": 157, "stats": [81, 740, 212, 151, 41, 29, 82]
   }
 }
-// Yahoo's starting lineups for unplayed U.S. Dec. 9–13, checked Dec. 9 Taipei.
-// Bench and IL are excluded, with Jerami Grant excluded per the user's instruction.
+// Yahoo lineups for unplayed U.S. Dec. 12–13, captured Dec. 12 Taipei.
 const weekSixRemainingGames: Record<string, Record<string, number>> = {
   "阿肥加班幹大事": {
-    "Jalen Suggs": 2, "Jalen Brunson": 2, "Tari Eason": 2,
-    "Deni Avdija": 2, "Brice Sensabaugh": 2, "Brook Lopez": 2, "Jarrett Allen": 2,
-    "Jordan Goodwin": 2, "Julius Randle": 2, "Nikola Jokić": 2, "De'Aaron Fox": 1,
-    "Devin Vassell": 1, "Isaiah Stewart": 1, "Ryan Kalkbrenner": 2
+    "Jalen Suggs": 1, "Jalen Brunson": 1, "Tari Eason": 1, "RJ Barrett": 1,
+    "Deni Avdija": 1, "Brice Sensabaugh": 1, "Brook Lopez": 1, "Jarrett Allen": 1,
+    "Jordan Goodwin": 1, "Julius Randle": 1, "Nikola Jokić": 1, "Ryan Kalkbrenner": 1,
+    "Devin Vassell": 1, "Isaiah Stewart": 1
   },
   "螞蟻雄兵閃身步絕地大反擊": {
-    "Austin Reaves": 1, "Andrew Wiggins": 1, "Ausar Thompson": 2, "Max Strus": 1,
-    "Miles Bridges": 2, "Dillon Brooks": 2, "Joel Embiid": 2, "Sandro Mamukelashvili": 1,
-    "Ryan Conwell": 2, "Zion Williamson": 2, "John Collins": 2, "Mikel Brown Jr.": 2,
-    "Jerami Grant": 0, "Ziaire Williams": 1
+    "Andrew Wiggins": 1, "Ausar Thompson": 1, "Max Strus": 1, "Ryan Conwell": 1,
+    "Miles Bridges": 1, "Dillon Brooks": 1, "Joel Embiid": 1,
+    "Zion Williamson": 1, "John Collins": 1, "Mikel Brown Jr.": 1, "Jerami Grant": 1
   }
 }
 const weekSixForecast = computed(() => {
@@ -740,9 +760,9 @@ const weiWeekFiveSummary = computed(() => ({ left: weiWeekFiveRows.value.filter(
       </section>
       </template>
       <section v-if="forecastOnly" class="projection-lab" aria-labelledby="projection-title">
-        <div class="projection-content" :class="{ obscured: forecastGate !== 'revealed' }"><div class="matchup-heading"><div><p class="eyebrow">WEEK 7 · LIVE ROSTER MODEL</p><h2 id="projection-title">阿肥 vs 螞蟻｜收官戰力預測</h2></div><p>以 Yahoo 已賽實績加上尚未開打的美國 12/6–12/13 賽程 × 本季場均；FG%、FT% 以預估命中與出手加權。</p></div>
+        <div class="projection-content" :class="{ obscured: forecastGate !== 'revealed' }"><div class="matchup-heading"><div><p class="eyebrow">WEEK 7 · LIVE ROSTER MODEL</p><h2 id="projection-title">阿肥 vs 螞蟻｜收官戰力預測</h2></div><p>以 Yahoo 已賽實績加上尚未開打的美國 12/12–12/13 賽程 × 本季場均；FG%、FT% 以預估命中與出手加權。</p></div>
           <div class="projection-controls"><label><span>預測區間</span><select v-model="projectionRange"><option value="week7">WEEK 7 · 11/30–12/13</option></select></label></div>
-          <p class="projection-caption">{{ projectionRangeLabels[projectionRange] }} · 依 Yahoo 2026/11/30–12/13 賽程與目前名單快照估算；包含 BN、不計 IL。此為整段賽程場均模型；已完成數據與尚未開打的美國 12/6–12/13 剩餘預測請看下方。命中率以預估命中 ÷ 預估出手加權。</p>
+          <p class="projection-caption">{{ projectionRangeLabels[projectionRange] }} · Yahoo 12/12 賽前快照，依美國 12/12–12/13 賽程估算；包含 BN、不計 IL。命中率以預估命中 ÷ 預估出手加權。</p>
           <div v-if="projectionRange === 'week4'" class="projection-live"><span>WEEK 4 · FINAL DAY</span><strong>阿肥加班幹大事 <b>6 : 3</b> 80年次男性屬羊</strong><em>已納入 Yahoo 11/14 完賽累計</em></div>
           <div class="team-selectors projection-selectors"><label><span>左方隊伍</span><select v-model="leftProjectionTeam"><option v-for="team in projectionTeams" :key="`projection-left-${team.team}`" :value="team.team">{{ team.team }}</option></select></label><b>VS</b><label><span>右方隊伍</span><select v-model="rightProjectionTeam"><option v-for="team in projectionTeams" :key="`projection-right-${team.team}`" :value="team.team">{{ team.team }}</option></select></label></div>
           <div class="matchup-games projection-games"><span>{{ leftProjectionTeam }} · <b>{{ leftProjection.gp }}</b> 預計總 GP</span><em>{{ projectionRange === 'week4' ? '完賽實績＋最後兩天賽程' : '球員賽程總和' }}</em><span>{{ rightProjectionTeam }} · <b>{{ rightProjection.gp }}</b> 預計總 GP</span></div>
@@ -760,8 +780,8 @@ const weiWeekFiveSummary = computed(() => ({ left: weiWeekFiveRows.value.filter(
         <div class="sprint-details"><div class="projection-detail-tabs"><button type="button" :class="{ active: activeWeekFiveDetail === 'left' }" @click="activeWeekFiveDetail = activeWeekFiveDetail === 'left' ? null : 'left'">查看 {{ weekFiveRosterForecast.left.team }} 的剩餘球員明細</button><button type="button" :class="{ active: activeWeekFiveDetail === 'right' }" @click="activeWeekFiveDetail = activeWeekFiveDetail === 'right' ? null : 'right'">查看 {{ weekFiveRosterForecast.right.team }} 的剩餘球員明細</button></div><section v-if="activeWeekFiveDetail" class="projection-roster"><h3>{{ activeWeekFiveTeam.team }} · 剩餘賽程球員乘算明細</h3><div class="projection-table-wrap"><table><thead><tr><th>球員</th><th>NBA</th><th>位置</th><th>剩餘 GP</th><th>3PTM</th><th>PTS</th><th>REB</th><th>AST</th><th>ST</th><th>BLK</th><th>TO</th></tr></thead><tbody><tr v-for="player in activeWeekFiveTeam.players" :key="`week-five-${player.name}`"><th>{{ player.name }}</th><td>{{ player.nba }}</td><td>{{ player.slot }}</td><td>{{ player.gp }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 0).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 1).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 2).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 3).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 4).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 5).toFixed(1) }}</td><td>{{ weekFivePlayerStat(activeWeekFiveTeam.team, player, 6).toFixed(1) }}</td></tr></tbody></table></div></section></div>
       </section>
       <section v-if="forecastOnly" class="sprint-lab next-week-lab" aria-labelledby="week-six-title">
-        <div class="sprint-heading"><div><p class="eyebrow">WEEK 7 · LIVE OUTLOOK</p><h2 id="week-six-title">阿肥 vs 螞蟻｜詳細戰力推演</h2></div><p>已納入 Yahoo 美國時間 12/8 完賽實績，剩餘場次依雙方目前逐日先發排陣計算，板凳及 IL 不計；螞蟻 12/10 的 Strus 和 Wiggins 在板凳。灰熊目前剩對公鹿 1 場，Jerami Grant 不計，Reaves 有傷情疑慮暫按排陣計入。球員場均沿用先前核對資料，排陣或出賽狀態變動會影響結果。</p></div>
-        <div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{ active: weekSixSource === 'season' }" @click="weekSixSource = 'season'">整季平均</button><button type="button" :class="{ active: weekSixSource === 'last14' }" @click="weekSixSource = 'last14'">最近 14 天平均</button></div><p>{{ weekSixSource === 'season' ? '目前實績加上剩餘賽程的整季場均預測，阿肥 12/2 不計。' : '目前實績加上剩餘賽程的近 14 天場均預測；沒有近況樣本則回退整季平均。阿肥 12/2 不計。' }}</p></div>
+        <div class="sprint-heading"><div><p class="eyebrow">WEEK 7 · LIVE OUTLOOK</p><h2 id="week-six-title">阿肥 vs 螞蟻｜詳細戰力推演</h2></div><p>Yahoo 12/12 賽前快照；預期新增包含美國 12/12–12/13 兩天賽程。包含板凳、不計 IL，實際出賽仍可能因傷病或調度改變。</p></div>
+        <div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{ active: weekSixSource === 'season' }" @click="weekSixSource = 'season'">整季平均</button><button type="button" :class="{ active: weekSixSource === 'last14' }" @click="weekSixSource = 'last14'">最近 14 天平均</button></div><p>{{ weekSixSource === 'season' ? 'Yahoo 已賽實績 ＋ 整季場均 × 美國 12/12–12/13 剩餘賽程。' : 'Yahoo 已賽實績 ＋ 最近 14 天場均 × 相同剩餘賽程；Jerami Grant 無近期樣本，以整季平均替代。' }}</p></div>
         <div class="sprint-status"><span><b>{{ weekSixForecast.left.team }}</b> · 已賽 {{ weekSixLive['阿肥加班幹大事'].gp }} ＋ 剩 {{ weekSixForecast.left.remainingGp }} ＝ {{ weekSixForecast.left.gp }} GP</span><strong>WEEK 7</strong><span><b>{{ weekSixForecast.right.team }}</b> · 已賽 {{ weekSixLive['螞蟻雄兵閃身步絕地大反擊'].gp }} ＋ 剩 {{ weekSixForecast.right.remainingGp }} ＝ {{ weekSixForecast.right.gp }} GP</span></div>
         <div class="sprint-table-wrap"><table class="sprint-table week-six-table"><thead><tr><th>項目</th><th>{{ weekSixForecast.left.team }}<small>目前</small></th><th>剩餘預估</th><th>最終預測</th><th>{{ weekSixForecast.right.team }}<small>目前</small></th><th>剩餘預估</th><th>最終預測</th><th>預測差距</th></tr></thead><tbody><tr v-for="row in weekSixRows" :key="`week-six-${row.category}`"><th>{{ row.category }}</th><td>{{ row.leftCurrent }}</td><td class="sprint-add">+{{ row.leftAdd }}</td><td :class="{ winner: row.winner === 'left' }">{{ row.left }}</td><td>{{ row.rightCurrent }}</td><td class="sprint-add">+{{ row.rightAdd }}</td><td :class="{ winner: row.winner === 'right' }">{{ row.right }}</td><td><span :class="['sprint-edge', row.winner]">{{ row.edge }}</span></td></tr></tbody></table></div>
         <div class="sprint-result"><span>預測對位</span><strong>{{ weekSixSummary.left }} : {{ weekSixSummary.right }}<small v-if="weekSixSummary.ties">（{{ weekSixSummary.ties }} 項平手）</small></strong><b>{{ weekSixSummary.left === weekSixSummary.right ? '平手' : (weekSixSummary.left > weekSixSummary.right ? weekSixForecast.left.team : weekSixForecast.right.team) + ' 優勢' }}</b></div>
