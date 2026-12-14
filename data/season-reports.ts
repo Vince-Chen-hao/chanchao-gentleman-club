@@ -53,6 +53,15 @@ const weekSixMatchups = [
   { left: 'Wei Too Strong', leftScore: 2, right: '尬電鮪魚', rightScore: 7 },
   { left: 'Wintersoldier', leftScore: 5, right: '台北胯下大暖流艦隊', rightScore: 4 },
 ]
+const weekSevenMatchups = [
+  { left: '阿肥加班幹大事', leftScore: 4, right: '螞蟻雄兵閃身步絕地大反擊', rightScore: 4 },
+  { left: '字母主委', leftScore: 4, right: '好吐魯斯', rightScore: 5 },
+  { left: '浪子踢球', leftScore: 2, right: '台北胯下大暖流艦隊', rightScore: 6 },
+  { left: '傻逼維特向前衝', leftScore: 3, right: 'Wintersoldier', rightScore: 5 },
+  { left: 'Gyuumao', leftScore: 5, right: '哈利吸K', rightScore: 4 },
+  { left: '卡店老闆的斑馬PSA10', leftScore: 4, right: '80年次男性', rightScore: 5 },
+  { left: 'ALOMAR', leftScore: 4, right: '尬電鮪魚', rightScore: 5 },
+]
 
 const weekOneTeamStats = [
   { team: '阿肥加班幹大事', gp: 41, fgm: '214/447', ftm: '121/161', stats: ['.479', '.752', '47', '596', '195', '138', '41', '26', '81'] },
@@ -151,6 +160,23 @@ const weekSixTeamStats = [
   { team: '台北胯下大暖流艦隊', gp: 46, fgm: '140/303', ftm: '53/74', stats: ['.462', '.716', '34', '367', '209', '89', '31', '27', '47'] },
 ]
 
+const weekSevenTeamStats = [
+  { team: '阿肥加班幹大事', gp: 65, fgm: '333/720', ftm: '146/194', stats: ['.463', '.753', '98', '910', '350', '218', '67', '41', '133'] },
+  { team: '螞蟻雄兵閃身步絕地大反擊', gp: 63, fgm: '331/658', ftm: '148/189', stats: ['.503', '.783', '99', '909', '272', '173', '51', '41', '106'] },
+  { team: '字母主委', gp: 71, fgm: '328/648', ftm: '107/153', stats: ['.506', '.699', '68', '831', '386', '246', '64', '43', '123'] },
+  { team: '好吐魯斯', gp: 73, fgm: '286/618', ftm: '154/204', stats: ['.463', '.755', '59', '785', '398', '215', '80', '48', '98'] },
+  { team: '浪子踢球', gp: 68, fgm: '226/511', ftm: '88/129', stats: ['.442', '.682', '81', '621', '302', '111', '64', '36', '71'] },
+  { team: '台北胯下大暖流艦隊', gp: 69, fgm: '283/568', ftm: '154/196', stats: ['.498', '.786', '81', '801', '341', '131', '49', '39', '93'] },
+  { team: '傻逼維特向前衝', gp: 71, fgm: '379/793', ftm: '173/214', stats: ['.478', '.808', '79', '1010', '317', '220', '79', '38', '115'] },
+  { team: 'Wintersoldier', gp: 70, fgm: '328/768', ftm: '200/241', stats: ['.427', '.830', '92', '948', '354', '220', '56', '49', '89'] },
+  { team: 'Gyuumao', gp: 68, fgm: '361/771', ftm: '145/187', stats: ['.468', '.775', '114', '981', '361', '239', '73', '31', '120'] },
+  { team: '哈利吸K', gp: 70, fgm: '346/750', ftm: '160/213', stats: ['.461', '.751', '154', '1006', '324', '233', '55', '42', '110'] },
+  { team: '卡店老闆的斑馬PSA10', gp: 72, fgm: '359/762', ftm: '206/248', stats: ['.471', '.831', '113', '1037', '254', '223', '70', '32', '132'] },
+  { team: '80年次男性', gp: 70, fgm: '365/820', ftm: '193/239', stats: ['.445', '.808', '155', '1078', '341', '331', '58', '34', '159'] },
+  { team: 'ALOMAR', gp: 70, fgm: '368/857', ftm: '204/248', stats: ['.429', '.823', '127', '1067', '335', '248', '58', '35', '151'] },
+  { team: '尬電鮪魚', gp: 69, fgm: '360/711', ftm: '118/145', stats: ['.506', '.814', '137', '975', '351', '220', '56', '40', '111'] },
+]
+
 export const currentWeekData = {
   '1': {
     label: 'WEEK 1 · FINAL', title: '開幕週結算，先記一筆', detail: '10/20–10/25 · 九項分類 · 14 隊完成首週交手', caption: 'WEEK 1 · 2026–27 TEAM STATS', status: '最終結果',
@@ -176,6 +202,10 @@ export const currentWeekData = {
     label: 'WEEK 6 · FINAL', title: '第六週戰報，四場對決只差一項', detail: '11/23–11/29 · 九項分類 · 14 隊完賽', caption: 'WEEK 6 · 2026–27 TEAM STATS', status: '最終結果',
     stats: weekSixTeamStats, matchups: weekSixMatchups,
   },
+  '7': {
+    label: 'WEEK 7 · FINAL', title: '第七週結算，兩週賽程落幕', detail: '11/30–12/13 · 九項分類 · 14 隊完賽', caption: 'WEEK 7 · 2026–27 TEAM STATS', status: '完賽數據',
+    stats: weekSevenTeamStats, matchups: weekSevenMatchups,
+  },
 } as const
 export const currentWeeks = Object.keys(currentWeekData) as (keyof typeof currentWeekData)[]
 export const latestCurrentWeek = currentWeeks[currentWeeks.length - 1]!
@@ -184,6 +214,7 @@ const teamAliases: Record<string, string> = {
   '蟻人雄兵': '螞蟻雄兵閃身步絕地大反擊',
   '蟻人快歸來': '螞蟻雄兵閃身步絕地大反擊',
   '80年次男性': '80年次男性屬羊',
+  '好吐魯斯': 'Wei Too Strong',
 }
 
 export const canonicalTeam = (name: string) => teamAliases[name] ?? name
