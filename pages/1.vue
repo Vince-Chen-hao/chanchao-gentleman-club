@@ -1,6 +1,6 @@
 <template>
   <main class="private-forecast-page">
-    <iframe src="/paymeforwin?view=forecast&revision=week8-rj-scenario" title="未來戰力預測：阿肥加班幹大事對 Wintersoldier" />
+    <iframe src="/paymeforwin?view=forecast&revision=week8-dec17" title="未來戰力預測：阿肥加班幹大事對 Wintersoldier" />
   </main>
 </template>
 

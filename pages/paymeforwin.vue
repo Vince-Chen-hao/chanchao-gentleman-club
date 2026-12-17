@@ -745,14 +745,14 @@ const winterRoster: {name:string; nba:string; season:number[]; recent:number[]}[
 ]
 const weekEightSource = ref<'season'|'last14'>('season')
 const weekEightDetail = ref<'left'|'right'|null>(null)
-// Yahoo matchup totals through Dec 15, with all non-IL team games Dec 16–20, including bench.
+// Yahoo matchup totals through Dec 16, with all non-IL team games Dec 17–20, including bench.
 const weekEightCurrent = {
-  left: { gp: 13, fg: [70, 151], ft: [49, 68], stats: [19, 208, 69, 29, 11, 11, 26] },
-  right: { gp: 11, fg: [59, 132], ft: [22, 24], stats: [25, 165, 47, 24, 8, 7, 25] },
+  left: { gp: 24, fg: [120, 260], ft: [90, 116], stats: [32, 362, 117, 70, 18, 14, 49] },
+  right: { gp: 22, fg: [104, 238], ft: [55, 69], stats: [46, 309, 97, 53, 14, 12, 38] },
 }
 const weekEightRemaining: Record<'left'|'right', Record<string, number>> = {
-  left: { 'Jock Landale':3, 'Devin Vassell':3, 'RJ Barrett':3, 'Tari Eason':3, 'Julius Randle':3, 'Jamal Shead':3, 'Brook Lopez':3, 'Jarrett Allen':3, 'Nikola Jokić':2, 'Meleek Thomas':3, 'Jalen Brunson':2, 'Jalen Suggs':3, 'Brice Sensabaugh':3, 'Deni Avdija':2 },
-  right: { 'Shai Gilgeous-Alexander':3, 'Jeremiah Fears':3, 'Egor Dëmin':3, 'Matas Buzelis':3, 'Kelly Oubre Jr.':3, 'Mikal Bridges':2, 'Khaman Maluach':3, 'Wendell Carter Jr.':3, 'Brayden Burries':3, 'Lauri Markkanen':3, 'Yves Missi':3, 'Nickeil Alexander-Walker':3, 'AJ Dybantsa':3, 'Jonathan Kuminga':2 },
+  left: { 'Jock Landale':3, 'Devin Vassell':2, 'RJ Barrett':2, 'Tari Eason':2, 'Julius Randle':2, 'Jamal Shead':2, 'Brook Lopez':2, 'Jarrett Allen':2, 'Nikola Jokić':2, 'Meleek Thomas':2, 'Jalen Brunson':1, 'Jalen Suggs':2, 'Brice Sensabaugh':2, 'Deni Avdija':2 },
+  right: { 'Shai Gilgeous-Alexander':2, 'Jeremiah Fears':2, 'Fred VanVleet':2, 'Matas Buzelis':2, 'Jalen Duren':2, 'Mikal Bridges':1, 'Khaman Maluach':2, 'Wendell Carter Jr.':2, 'Brayden Burries':2, 'Lauri Markkanen':2, 'Yves Missi':2, 'Nickeil Alexander-Walker':3, 'AJ Dybantsa':2, 'Jonathan Kuminga':1 },
 }
 const weekEightTeams = computed(() => {
   const toPlayers = (roster: [string, string, number[], number[]][]) => roster.map(([name, nba, season, recent]) => ({ name, nba, a: weekEightSource.value === 'last14' ? recent : season }))
@@ -853,8 +853,8 @@ const weekEightScore = computed(() => ({left:weekEightRows.value.filter(r=>r.win
         <p class="sprint-footnote">這是對戰前基準線；真正勝負最容易被每日排陣、傷病狀態與週中串流球員改變。</p>
       </section>
       <section v-if="forecastOnly" class="sprint-lab next-week-lab" aria-labelledby="week-eight-title">
-        <div class="sprint-heading"><div><p class="eyebrow">WEEK 8 · ROSTER OUTLOOK</p><h2 id="week-eight-title">阿肥 vs Wintersoldier｜本週戰力推演</h2></div><p>已納入 Yahoo 美國 12/15 完賽實績；剩餘 12/16–12/20 包含板凳。依預定調整，假設 Sidy Cissoko 移出、RJ Barrett 從 IL 上場並參加剩餘 3 場；實際出賽須視陣容調整與健康狀況而定。Maluach 有 3 場，其中週三及週五目前在板凳。</p></div>
-        <div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{active:weekEightSource==='season'}" @click="weekEightSource='season'">整季平均</button><button type="button" :class="{active:weekEightSource==='last14'}" @click="weekEightSource='last14'">最近 14 天平均</button></div><p>已賽實績加上所有非 IL 球員剩餘賽程乘場均；FG%、FT% 以命中與出手加權。這是全員上場情境，未扣除超過先發名額的場次。多數球員場均為 12/14 快照，Shead、Landale、Dëmin 為 12/15 快照。</p></div>
+        <div class="sprint-heading"><div><p class="eyebrow">WEEK 8 · ROSTER OUTLOOK</p><h2 id="week-eight-title">阿肥 vs Wintersoldier｜本週戰力推演</h2></div><p>已納入 Yahoo 美國 12/16 完賽實績；剩餘 12/17–12/20 包含板凳、排除 IL。RJ Barrett 已上場，對手 VanVleet 與 Duren 已移出 IL。對手週五有 13 人出賽，最多 11 人計分；下方尚未假設哪兩人坐板凳。</p></div>
+        <div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{active:weekEightSource==='season'}" @click="weekEightSource='season'">整季平均</button><button type="button" :class="{active:weekEightSource==='last14'}" @click="weekEightSource='last14'">最近 14 天平均</button></div><p>已賽實績加上非 IL 球員剩餘賽程乘場均；FG%、FT% 以命中與出手加權。對手週五超額兩人尚未扣除。多數球員場均為 12/14 快照，Shead、Landale 為 12/15 快照，VanVleet、Duren 為 12/17 查詢；Yahoo 顯示 Duren 近 14 天無出賽資料，近況模式暫以整季場均代替。</p></div>
         <div class="sprint-status"><span><b>阿肥加班幹大事</b> · 已賽 {{ weekEightCurrent.left.gp }} ＋ 剩餘 {{ weekEightTeams.left.gp }} 人次</span><strong>WEEK 8</strong><span><b>Wintersoldier</b> · 已賽 {{ weekEightCurrent.right.gp }} ＋ 剩餘 {{ weekEightTeams.right.gp }} 人次</span></div>
         <div class="sprint-table-wrap"><table class="sprint-table week-six-table"><thead><tr><th>項目</th><th>阿肥目前</th><th>剩餘預估</th><th>最終預估</th><th>Wintersoldier 目前</th><th>剩餘預估</th><th>最終預估</th><th>預測差距</th></tr></thead><tbody><tr v-for="row in weekEightRows" :key="row.category"><th>{{ row.category }}</th><td>{{ row.leftCurrent }}</td><td>{{ row.leftAdd }}</td><td :class="{winner:row.winner==='left'}">{{ row.left }}</td><td>{{ row.rightCurrent }}</td><td>{{ row.rightAdd }}</td><td :class="{winner:row.winner==='right'}">{{ row.right }}</td><td><span :class="['sprint-edge',row.winner]">{{ row.edge }}</span></td></tr></tbody></table></div>
         <div class="sprint-result"><span>預測對位</span><strong>{{ weekEightScore.left }} : {{ weekEightScore.right }}<small v-if="weekEightScore.tie">（{{ weekEightScore.tie }} 項平手）</small></strong><b>{{ weekEightScore.left===weekEightScore.right?'平手':weekEightScore.left>weekEightScore.right?'阿肥 優勢':'Wintersoldier 優勢' }}</b></div>
