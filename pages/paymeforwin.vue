@@ -745,14 +745,14 @@ const winterRoster: {name:string; nba:string; season:number[]; recent:number[]}[
 ]
 const weekEightSource = ref<'season'|'last14'>('season')
 const weekEightDetail = ref<'left'|'right'|null>(null)
-// Yahoo matchup totals through Dec 16, with all non-IL team games Dec 17–20, including bench.
+// Yahoo matchup totals through Dec 17, with all non-IL team games Dec 18–20, including bench.
 const weekEightCurrent = {
-  left: { gp: 24, fg: [120, 260], ft: [90, 116], stats: [32, 362, 117, 70, 18, 14, 49] },
-  right: { gp: 22, fg: [104, 238], ft: [55, 69], stats: [46, 309, 97, 53, 14, 12, 38] },
+  left: { gp: 28, fg: [145, 315], ft: [103, 138], stats: [35, 428, 148, 91, 24, 15, 64] },
+  right: { gp: 23, fg: [114, 261], ft: [62, 76], stats: [51, 341, 101, 57, 14, 13, 41] },
 }
 const weekEightRemaining: Record<'left'|'right', Record<string, number>> = {
-  left: { 'Jock Landale':3, 'Devin Vassell':2, 'RJ Barrett':2, 'Tari Eason':2, 'Julius Randle':2, 'Luguentz Dort':3, 'Brook Lopez':2, 'Jarrett Allen':2, 'Nikola Jokić':2, 'Meleek Thomas':2, 'Jalen Brunson':1, 'Jalen Suggs':2, 'Brice Sensabaugh':2, 'Deni Avdija':2 },
-  right: { 'Shai Gilgeous-Alexander':2, 'Jeremiah Fears':2, 'Fred VanVleet':2, 'Matas Buzelis':2, 'Jalen Duren':2, 'Mikal Bridges':1, 'Khaman Maluach':2, 'Wendell Carter Jr.':2, 'Brayden Burries':2, 'Lauri Markkanen':2, 'Yves Missi':2, 'Nickeil Alexander-Walker':3, 'AJ Dybantsa':2, 'Jonathan Kuminga':1 },
+  left: { 'Jock Landale':2, 'Devin Vassell':2, 'RJ Barrett':2, 'Tari Eason':2, 'Julius Randle':2, 'Luguentz Dort':2, 'Brook Lopez':2, 'Jarrett Allen':2, 'Nikola Jokić':1, 'Meleek Thomas':2, 'Jalen Brunson':1, 'Jalen Suggs':2, 'Brice Sensabaugh':2, 'Deni Avdija':1 },
+  right: { 'Shai Gilgeous-Alexander':2, 'Jeremiah Fears':2, 'Fred VanVleet':2, 'Matas Buzelis':2, 'Jalen Duren':2, 'Mikal Bridges':1, 'Khaman Maluach':2, 'Wendell Carter Jr.':2, 'Brayden Burries':2, 'Lauri Markkanen':2, 'Yves Missi':2, 'Nickeil Alexander-Walker':2, 'AJ Dybantsa':2, 'Jonathan Kuminga':1 },
 }
 const weekEightTeams = computed(() => {
   const toPlayers = (roster: [string, string, number[], number[]][]) => roster.map(([name, nba, season, recent]) => ({ name, nba, a: weekEightSource.value === 'last14' ? recent : season }))
@@ -853,7 +853,7 @@ const weekEightScore = computed(() => ({left:weekEightRows.value.filter(r=>r.win
         <p class="sprint-footnote">這是對戰前基準線；真正勝負最容易被每日排陣、傷病狀態與週中串流球員改變。</p>
       </section>
       <section v-if="forecastOnly" class="sprint-lab next-week-lab" aria-labelledby="week-eight-title">
-        <div class="sprint-heading"><div><p class="eyebrow">WEEK 8 · ROSTER OUTLOOK</p><h2 id="week-eight-title">阿肥 vs Wintersoldier｜本週戰力推演</h2></div><p>已納入 Yahoo 美國 12/16 完賽實績；剩餘 12/17–12/20 包含板凳、排除 IL。Dort 已加入並以剩餘 3 場估算；Oubre 換 Landale 尚待處理。對手週五有 13 人出賽，最多 11 人計分；下方尚未假設哪兩人坐板凳。</p></div>
+        <div class="sprint-heading"><div><p class="eyebrow">WEEK 8 · ROSTER OUTLOOK</p><h2 id="week-eight-title">阿肥 vs Wintersoldier｜本週戰力推演</h2></div><p>已納入 Yahoo 美國 12/17 完賽實績；剩餘 12/18–12/20 包含板凳、排除 IL。Dort 與 Landale 各剩 2 場。對手週五有 13 人有賽程，最多 11 人計分；下方尚未假設哪兩人坐板凳。</p></div>
         <div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{active:weekEightSource==='season'}" @click="weekEightSource='season'">整季平均</button><button type="button" :class="{active:weekEightSource==='last14'}" @click="weekEightSource='last14'">最近 14 天平均</button></div><p>已賽實績加上非 IL 球員剩餘賽程乘場均；FG%、FT% 以命中與出手加權。雙方場均皆於台灣時間 12/17 重新查詢 Yahoo。對手週五超額兩人尚未扣除；Yahoo 顯示 Duren 近 14 天無出賽資料，近況模式暫以整季場均代替。</p></div>
         <div class="sprint-status"><span><b>阿肥加班幹大事</b> · 已賽 {{ weekEightCurrent.left.gp }} ＋ 剩餘 {{ weekEightTeams.left.gp }} 人次</span><strong>WEEK 8</strong><span><b>Wintersoldier</b> · 已賽 {{ weekEightCurrent.right.gp }} ＋ 剩餘 {{ weekEightTeams.right.gp }} 人次</span></div>
         <div class="sprint-table-wrap"><table class="sprint-table week-six-table"><thead><tr><th>項目</th><th>阿肥目前</th><th>剩餘預估</th><th>最終預估</th><th>Wintersoldier 目前</th><th>剩餘預估</th><th>最終預估</th><th>預測差距</th></tr></thead><tbody><tr v-for="row in weekEightRows" :key="row.category"><th>{{ row.category }}</th><td>{{ row.leftCurrent }}</td><td>{{ row.leftAdd }}</td><td :class="{winner:row.winner==='left'}">{{ row.left }}</td><td>{{ row.rightCurrent }}</td><td>{{ row.rightAdd }}</td><td :class="{winner:row.winner==='right'}">{{ row.right }}</td><td><span :class="['sprint-edge',row.winner]">{{ row.edge }}</span></td></tr></tbody></table></div>
