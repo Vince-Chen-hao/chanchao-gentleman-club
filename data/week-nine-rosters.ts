@@ -36,3 +36,40 @@ export const weekNineVic: WeekNinePlayer[] = [
  {name:'Cameron Johnson',nba:'DEN',pos:['SF','PF'],rank:127,season:[4.3,9.9,1.5,1.9,2,12.1,3.4,2.3,1.3,.2,1.2],recent:[3.3,8,1.5,1.7,1.8,10,3.3,2.2,1.5,.5,.7]},
  {name:'Kevin Porter Jr.',nba:'ORL',pos:['PG','SG'],rank:256,season:[3.4,8,3,3.5,.9,10.6,3.6,2.3,.8,0,1.9],recent:[3.9,8.4,3.4,4,1,12.1,3.4,2.1,.9,0,2.1]},
 ]
+
+// Yahoo's displayed FG%/FT% use unrounded totals; per-game makes and
+// attempts above are rounded to one decimal and cannot reproduce them exactly.
+const yahooPercentages: Record<string, [number[], number[]]> = {
+ 'Jalen Suggs': [[.409,.735],[.481,.767]],
+ 'Brice Sensabaugh': [[.479,.816],[.513,.786]],
+ 'RJ Barrett': [[.466,.619],[.436,.652]],
+ 'Tari Eason': [[.500,.853],[.646,.600]],
+ 'Julius Randle': [[.490,.830],[.500,.905]],
+ 'Devin Vassell': [[.416,.862],[.471,.727]],
+ 'Jock Landale': [[.521,.652],[.625,.600]],
+ 'Brook Lopez': [[.496,.754],[.267,.667]],
+ 'Jarrett Allen': [[.641,.710],[.625,.696]],
+ 'Meleek Thomas': [[.478,.733],[.485,.800]],
+ 'Obi Toppin': [[.503,.789],[.538,.750]],
+ 'Nikola Jokić': [[.528,.858],[.520,.789]],
+ 'Deni Avdija': [[.481,.693],[.416,.646]],
+ 'Ziaire Williams': [[.524,.778],[.548,1]],
+ 'Jalen Brunson': [[.428,.798],[.438,.756]],
+ 'Donovan Mitchell': [[.489,.796],[.504,.808]],
+ 'Kevin Huerter': [[.441,.750],[.489,1]],
+ 'Darius Garland': [[.473,.844],[.529,.692]],
+ 'Baylor Scheierman': [[.430,1],[.545,1]],
+ 'Jaylen Brown': [[.481,.714],[.273,0]],
+ 'Pelle Larsson': [[.491,.912],[.500,1]],
+ "Day'Ron Sharpe": [[.547,.742],[.438,.722]],
+ 'Ace Bailey': [[.476,.767],[.551,.700]],
+ 'Kyle Kuzma': [[.457,.545],[.478,.636]],
+ 'Stephon Castle': [[.438,.771],[.420,.732]],
+ 'Naji Marshall': [[.449,.768],[.525,.875]],
+ 'Cameron Johnson': [[.434,.814],[.417,.900]],
+ 'Kevin Porter Jr.': [[.422,.857],[.458,.857]],
+}
+for (const player of [...weekNineFei, ...weekNineVic]) {
+  const percentages = yahooPercentages[player.name]
+  if (percentages) [player.seasonPct, player.recentPct] = percentages
+}
