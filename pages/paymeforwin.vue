@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { canonicalTeam, currentWeekData, currentWeeks, latestCurrentWeek } from '../data/season-reports'
 import { weekEightFei, weekEightWinter } from '../data/week-eight-rosters'
+import { weekNineFei, weekNineVic, weekNineSchedules, type WeekNinePlayer } from '../data/week-nine-rosters'
 
 const route = useRoute()
 const forecastOnly = computed(() => route.query.view === 'forecast')
@@ -776,6 +777,49 @@ const weekEightRows = computed(() => categories.map((category,i) => {
   return {category,left:i<2?percentage(left,1):formatProjection(left,i),right:i<2?percentage(right,1):formatProjection(right,i),leftCurrent:current('left'),rightCurrent:current('right'),leftAdd:add('left'),rightAdd:add('right'),winner:Math.abs(delta)<1e-9?'tie':delta>0?'left':'right', edge:Math.abs(delta)<1e-9?'平手':i<2?`${delta>0?'阿肥':'Wintersoldier'} +${(Math.abs(delta)*100).toFixed(1)} 個百分點`:`${delta>0?'阿肥':'Wintersoldier'} +${Math.abs(delta).toFixed(1)}`}
 }))
 const weekEightScore = computed(() => ({left:weekEightRows.value.filter(r=>r.winner==='left').length,right:weekEightRows.value.filter(r=>r.winner==='right').length,tie:weekEightRows.value.filter(r=>r.winner==='tie').length}))
+
+// Assign each day's available players to Yahoo's 11 eligible slots, preferring the
+// better current Yahoo rank. This is an explicit scenario, not a claim about managers' choices.
+const weekNineSource = ref<'season'|'last14'>('season')
+const weekNineDetail = ref<'left'|'right'|null>(null)
+const weekNineSlots = ['PG','SG','G','SF','PF','F','C','C','Util','Util','Util']
+function weekNineCanPlace(player: WeekNinePlayer, slot: string) {
+  return slot === 'Util' || player.pos.includes(slot) || (slot === 'G' && player.pos.some(p => p === 'PG' || p === 'SG')) || (slot === 'F' && player.pos.some(p => p === 'SF' || p === 'PF'))
+}
+function weekNineGamesFor(roster: WeekNinePlayer[]) {
+  const games: Record<string, number> = Object.fromEntries(roster.map(p => [p.name, 0]))
+  for (const day of [21,22,23,24,25,26,27]) {
+    const slots: (WeekNinePlayer|null)[] = weekNineSlots.map(() => null)
+    const assign = (player: WeekNinePlayer, seen: Set<number>): boolean => {
+      for (let i = 0; i < weekNineSlots.length; i++) {
+        if (seen.has(i) || !weekNineCanPlace(player, weekNineSlots[i])) continue
+        seen.add(i)
+        if (!slots[i] || assign(slots[i]!, seen)) { slots[i] = player; return true }
+      }
+      return false
+    }
+    roster.filter(p => !p.out && weekNineSchedules[p.nba]?.includes(day)).slice().sort((a,b) => a.rank-b.rank).forEach(p => assign(p,new Set()))
+    slots.forEach(p => { if (p) games[p.name]++ })
+  }
+  return games
+}
+const weekNineTeams = computed(() => {
+  const calc = (roster: WeekNinePlayer[]) => {
+    const games = weekNineGamesFor(roster)
+    const players = roster.map(p => ({ ...p, gp:games[p.name], scheduled:weekNineSchedules[p.nba]?.length || 0, a:weekNineSource.value === 'season' ? p.season : p.recent }))
+    const sum = Array(11).fill(0) as number[]
+    players.forEach(p => p.a.forEach((v,i) => { sum[i] += v*p.gp }))
+    return { players, gp:players.reduce((n,p) => n+p.gp,0), values:[sum[0]/sum[1],sum[2]/sum[3],...sum.slice(4)] }
+  }
+  return { left:calc(weekNineFei), right:calc(weekNineVic) }
+})
+const weekNineRows = computed(() => categories.map((category,i) => {
+  const left=weekNineTeams.value.left.values[i], right=weekNineTeams.value.right.values[i]
+  const l=Number((i<2 ? left*100 : left).toFixed(1)), r=Number((i<2 ? right*100 : right).toFixed(1))
+  const delta=i===8 ? r-l : l-r
+  return {category,left:i<2 ? `${l.toFixed(1)}%` : l.toFixed(1),right:i<2 ? `${r.toFixed(1)}%` : r.toFixed(1),winner:delta===0?'tie':delta>0?'left':'right',edge:delta===0?'平手':`${delta>0?'阿肥':'傻逼'} +${Math.abs(delta).toFixed(1)}${i<2?' 個百分點':''}`}
+}))
+const weekNineScore = computed(() => ({left:weekNineRows.value.filter(r=>r.winner==='left').length,right:weekNineRows.value.filter(r=>r.winner==='right').length,tie:weekNineRows.value.filter(r=>r.winner==='tie').length}))
 </script>
 
 <template>
@@ -861,6 +905,16 @@ const weekEightScore = computed(() => ({left:weekEightRows.value.filter(r=>r.win
         <div class="projection-detail-tabs"><button type="button" @click="weekEightDetail=weekEightDetail==='left'?null:'left'">查看阿肥球員明細</button><button type="button" @click="weekEightDetail=weekEightDetail==='right'?null:'right'">查看 Wintersoldier 球員明細</button></div>
         <section v-if="weekEightDetail" class="projection-roster"><h3>{{ weekEightDetail==='left'?'阿肥':'Wintersoldier' }} · 球員場均與預估新增</h3><div class="projection-table-wrap"><table><thead><tr><th>球員</th><th>NBA</th><th>剩餘賽程（含板凳）</th><th>FG%</th><th>FT%</th><th>3PTM</th><th>PTS</th><th>REB</th><th>AST</th><th>ST</th><th>BLK</th><th>TO</th></tr></thead><tbody><tr v-for="p in weekEightTeams[weekEightDetail].players" :key="p.name"><th>{{ p.name }}</th><td>{{ p.nba }}</td><td>{{ p.gp }}</td><td>{{ p.a[1] ? (p.a[0] / p.a[1] * 100).toFixed(1) + '%' : '—' }}</td><td>{{ p.a[3] ? (p.a[2] / p.a[3] * 100).toFixed(1) + '%' : '—' }}</td><td v-for="i in 7" :key="i">{{ (p.a[i+3]*p.gp).toFixed(1) }}</td></tr></tbody></table></div></section>
         <p class="sprint-footnote">週六阿肥預估 5 人次、對手 2 人次；週日阿肥 9 人次、對手 9 人次。場次假設球員可上場並排入可計分位置；傷病、輪休與排陣變動都可能影響結果。命中率以命中／出手加權。</p>
+      </section>
+      <section v-if="forecastOnly" class="sprint-lab next-week-lab" aria-labelledby="week-nine-title">
+        <div class="sprint-heading"><div><p class="eyebrow">WEEK 9 · MATCHUP FORECAST</p><h2 id="week-nine-title">阿肥 vs 傻逼｜下週戰力推演</h2></div><p>美國時間 12/21–12/27，賽前預估。每位球員預計計分場次乘以 Yahoo 場均，比較九項數據。</p></div>
+        <div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{active:weekNineSource==='season'}" @click="weekNineSource='season'">整季平均</button><button type="button" :class="{active:weekNineSource==='last14'}" @click="weekNineSource='last14'">最近 14 天平均</button></div><p>Yahoo 數據查核於美國 12/20 比賽進行期間；Jaylen Brown 最近 14 天僅 1 場，近況預測樣本較少。</p></div>
+        <div class="sprint-status"><span><b>阿肥加班幹大事</b> · {{ weekNineTeams.left.gp }} 預估人次</span><strong>WEEK 9</strong><span><b>傻逼維特向前衝</b> · {{ weekNineTeams.right.gp }} 預估人次</span></div>
+        <div class="sprint-table-wrap"><table class="sprint-table"><thead><tr><th>項目</th><th>阿肥預估</th><th>傻逼預估</th><th>預測差距</th></tr></thead><tbody><tr v-for="row in weekNineRows" :key="row.category"><th>{{ row.category }}</th><td :class="{winner:row.winner==='left'}">{{ row.left }}</td><td :class="{winner:row.winner==='right'}">{{ row.right }}</td><td><span :class="['sprint-edge',row.winner]">{{ row.edge }}</span></td></tr></tbody></table></div>
+        <div class="sprint-result"><span>預測對位</span><strong>{{ weekNineScore.left }} : {{ weekNineScore.right }}<small v-if="weekNineScore.tie">（{{ weekNineScore.tie }} 項平手）</small></strong><b>{{ weekNineScore.left===weekNineScore.right?'平手':weekNineScore.left>weekNineScore.right?'阿肥 優勢':'傻逼 優勢' }}</b></div>
+        <div class="projection-detail-tabs"><button type="button" @click="weekNineDetail=weekNineDetail==='left'?null:'left'">查看阿肥球員明細</button><button type="button" @click="weekNineDetail=weekNineDetail==='right'?null:'right'">查看傻逼球員明細</button></div>
+        <section v-if="weekNineDetail" class="projection-roster"><h3>{{ weekNineDetail==='left'?'阿肥':'傻逼' }} · 球員預估貢獻</h3><div class="projection-table-wrap"><table><thead><tr><th>球員</th><th>NBA</th><th>球隊賽程</th><th>預計計分</th><th>FG%</th><th>FT%</th><th>3PTM</th><th>PTS</th><th>REB</th><th>AST</th><th>ST</th><th>BLK</th><th>TO</th></tr></thead><tbody><tr v-for="p in weekNineTeams[weekNineDetail].players" :key="p.name"><th>{{ p.name }}{{ p.out?'（O）':'' }}</th><td>{{ p.nba }}</td><td>{{ p.scheduled }}</td><td>{{ p.gp }}</td><td>{{ p.a[1] ? (p.a[0]/p.a[1]*100).toFixed(1)+'%' : '—' }}</td><td>{{ p.a[3] ? (p.a[2]/p.a[3]*100).toFixed(1)+'%' : '—' }}</td><td v-for="i in 7" :key="i">{{ (p.a[i+3]*p.gp).toFixed(1) }}</td></tr></tbody></table></div></section>
+        <p class="sprint-footnote">含板凳、排除 Week 9 的 IL 球員；Jalen Brunson 目前標示 O，暫不計入，復出後需重算。每天最多 11 人，依 Yahoo 當前整季排名優先，並符合 PG、SG、G、SF、PF、F、C、C、Util × 3 位置排出一組假設陣容；不是預知雙方的實際選擇。命中率依場均命中／出手加權；差距和勝負依畫面顯示的一位小數判定，傷病、排陣及球員異動都會改變結果。</p>
       </section>
     </section>
   </main>
