@@ -1,6 +1,6 @@
 <template>
   <main class="private-forecast-page">
-    <iframe src="/paymeforwin?view=forecast&revision=week9-percent-audit" title="未來戰力預測與每週對戰" />
+    <iframe src="/paymeforwin?view=forecast&revision=week9-brown-season" title="未來戰力預測與每週對戰" />
   </main>
 </template>
 

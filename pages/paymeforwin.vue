@@ -783,7 +783,11 @@ const weekNineSource = ref<'season'|'last14'>('season')
 const weekNineDetail = ref<'left'|'right'|null>(null)
 const weekNineTeams = computed(() => {
   const calc = (roster: WeekNinePlayer[]) => {
-    const players = roster.map(p => ({ ...p, gp:p.out ? 0 : (weekNineSchedules[p.nba]?.length || 0), scheduled:weekNineSchedules[p.nba]?.length || 0, a:weekNineSource.value === 'season' ? p.season : p.recent, pct:weekNineSource.value === 'season' ? p.seasonPct : p.recentPct }))
+    const players = roster.map(p => {
+      // Brown's last-14-day sample contains only one game; use his season baseline.
+      const useSeason = weekNineSource.value === 'season' || p.name === 'Jaylen Brown'
+      return { ...p, gp:p.out ? 0 : (weekNineSchedules[p.nba]?.length || 0), scheduled:weekNineSchedules[p.nba]?.length || 0, a:useSeason ? p.season : p.recent, pct:useSeason ? p.seasonPct : p.recentPct }
+    })
     const sum = Array(11).fill(0) as number[]
     players.forEach(p => p.a.forEach((v,i) => { sum[i] += (p.pct && i === 0 ? p.pct[0]*p.a[1] : p.pct && i === 2 ? p.pct[1]*p.a[3] : v)*p.gp }))
     return { players, gp:players.reduce((n,p) => n+p.gp,0), values:[sum[0]/sum[1],sum[2]/sum[3],...sum.slice(4)] }
@@ -885,7 +889,7 @@ const weekNineScore = computed(() => ({left:weekNineRows.value.filter(r=>r.winne
       </section>
       <section v-if="forecastOnly" class="sprint-lab next-week-lab" aria-labelledby="week-nine-title">
         <div class="sprint-heading"><div><p class="eyebrow">WEEK 9 · MATCHUP FORECAST</p><h2 id="week-nine-title">阿肥 vs 傻逼｜本週戰力推演</h2></div><p>美國時間 12/21–12/27，賽前預估。每位球員球隊賽程乘以 Yahoo 場均，比較九項數據。</p></div>
-        <div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{active:weekNineSource==='season'}" @click="weekNineSource='season'">整季平均</button><button type="button" :class="{active:weekNineSource==='last14'}" @click="weekNineSource='last14'">最近 14 天平均</button></div><p>台灣時間 12/21 查詢 Yahoo 場均；Jaylen Brown 最近 14 天僅 1 場，近況預測樣本較少。</p></div>
+        <div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{active:weekNineSource==='season'}" @click="weekNineSource='season'">整季平均</button><button type="button" :class="{active:weekNineSource==='last14'}" @click="weekNineSource='last14'">最近 14 天平均</button></div><p>台灣時間 12/21 查詢 Yahoo 場均；Jaylen Brown 近 14 天僅 1 場，兩種模式均以整季平均計算。</p></div>
         <div class="sprint-status"><span><b>阿肥加班幹大事</b> · {{ weekNineTeams.left.gp }} 預估人次</span><strong>WEEK 9</strong><span><b>傻逼維特向前衝</b> · {{ weekNineTeams.right.gp }} 預估人次</span></div>
         <div class="sprint-table-wrap"><table class="sprint-table"><thead><tr><th>項目</th><th>阿肥預估</th><th>傻逼預估</th><th>預測差距</th></tr></thead><tbody><tr v-for="row in weekNineRows" :key="row.category"><th>{{ row.category }}</th><td :class="{winner:row.winner==='left'}">{{ row.left }}</td><td :class="{winner:row.winner==='right'}">{{ row.right }}</td><td><span :class="['sprint-edge',row.winner]">{{ row.edge }}</span></td></tr></tbody></table></div>
         <div class="sprint-result"><span>預測對位</span><strong>{{ weekNineScore.left }} : {{ weekNineScore.right }}<small v-if="weekNineScore.tie">（{{ weekNineScore.tie }} 項平手）</small></strong><b>{{ weekNineScore.left===weekNineScore.right?'平手':weekNineScore.left>weekNineScore.right?'阿肥 優勢':'傻逼 優勢' }}</b></div>
