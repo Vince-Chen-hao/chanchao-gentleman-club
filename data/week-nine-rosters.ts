@@ -2,7 +2,7 @@
 // Schedule dates are Yahoo matchup dates (US); injury designation is a snapshot.
 export type WeekNinePlayer = { name:string; nba:string; pos:string[]; rank:number; season:number[]; recent:number[]; seasonPct?:number[]; recentPct?:number[]; out?:boolean }
 export const weekNineSchedules: Record<string, number[]> = {
- ORL:[21,23,26,27], UTA:[23,26,27], TOR:[22,23,26], HOU:[23,27], BKN:[21,23,26,27], SAS:[21,23,25,27], ATL:[23,26,27], LAC:[21,23,26,27], LAL:[21,23,25,27], CLE:[21,23,27], IND:[21,23,26,27], DEN:[21,23,25,27], POR:[21,23,26,27], NYK:[21,23,25,27], DET:[22,23,26,27], DAL:[22,23,26], PHI:[21,23,25,27], MIA:[21,23,25,27], MIL:[21,23,27], BOS:[23,25],
+ ORL:[21,23,26,27], UTA:[23,26,27], TOR:[22,23,26], HOU:[23,27], BKN:[21,23,26,27], SAS:[21,23,25,27], ATL:[23,26,27], LAC:[21,23,26,27], LAL:[21,23,25,27], CLE:[21,23,27], IND:[21,23,26,27], DEN:[21,23,25,27], POR:[21,23,26,27], NYK:[21,23,25,27], DET:[22,23,26,27], DAL:[22,23,26], PHI:[21,23,25,27], MIA:[21,23,25,27], MIL:[21,23,27], OKC:[22,23,25,27],
 }
 export const weekNineFei: WeekNinePlayer[] = [
  {name:'Jalen Suggs',nba:'ORL',pos:['PG','SG'],rank:172,season:[4.6,11.3,1.9,2.6,1.7,12.9,5.7,4.7,1.4,.4,3.3],recent:[7.3,15.1,3.3,4.3,2.3,20.1,6.4,4.6,1.3,.4,3.6]},
@@ -25,7 +25,8 @@ export const weekNineVic: WeekNinePlayer[] = [
  {name:'Donovan Mitchell',nba:'CLE',pos:['PG','SG'],rank:22,season:[9.2,18.8,4.3,5.4,2.6,25.3,4.4,5.2,1.6,.4,2.8],recent:[9.7,19.2,3.5,4.3,3.2,26,4.3,5.3,1.3,0,2.2]},
  {name:'Kevin Huerter',nba:'DET',pos:['SG','SF'],rank:197,season:[3.9,8.8,.9,1.2,1.3,10,3.1,3.1,.8,.7,1.7],recent:[4.4,9,.6,.6,1.4,10.8,2.8,3.4,1,.4,2.4]},
  {name:'Darius Garland',nba:'LAC',pos:['PG'],rank:139,season:[7,14.9,3.1,3.7,2.4,19.6,2.1,6.7,.7,.2,3.8],recent:[7.4,14,1.8,2.6,1.8,18.4,1.8,6.8,1.2,0,4.2]},
- {name:'Baylor Scheierman',nba:'BOS',pos:['SG','SF'],rank:210,season:[2.4,5.5,.9,.9,1.4,7.1,4.2,1.6,.9,0,1.1],recent:[4.5,8.3,1.5,1.5,2.8,13.3,7,3,1.3,0,2.3]},
+ {name:'Kenrich Williams',nba:'OKC',pos:['PF','C'],rank:194,season:[3.2,7.1,.7,1.1,1.6,8.7,4,1.6,.8,.3,.5],recent:[3.4,8.4,1.2,2,1.2,9.2,4,2.2,.6,.2,.6]},
+ {name:'Bennett Stirtz',nba:'OKC',pos:['PG'],rank:191,season:[3,6.6,.8,.9,2,8.8,1.8,1.6,.8,.1,.4],recent:[4,8.2,1,1.2,2.4,11.4,2.8,2.2,1,0,.4]},
  {name:'Jaylen Brown',nba:'PHI',pos:['SG','SF','PF'],rank:99,season:[7.6,15.9,3.5,4.9,1.6,20.5,5.8,3.4,1.2,.4,2.2],recent:[3,11,0,0,0,6,3,2,0,0,1]},
  {name:'Pelle Larsson',nba:'MIA',pos:['SG','SF'],rank:163,season:[3.5,7.2,2.7,3,1.2,10.9,3,3.2,1.1,.1,2],recent:[3.8,7.6,3.2,3.2,.6,11.4,3.2,2.8,1.2,.2,1.8]},
  {name:"Day'Ron Sharpe",nba:'BKN',pos:['C'],rank:45,season:[3.4,6.3,1.8,2.4,.3,9,8.1,4,1.2,1.3,1.6],recent:[2.3,5.3,2.2,3,.2,7,10.5,3.8,1.5,1.5,1.3]},
@@ -58,7 +59,8 @@ const yahooPercentages: Record<string, [number[], number[]]> = {
  'Donovan Mitchell': [[.489,.796],[.504,.808]],
  'Kevin Huerter': [[.441,.750],[.489,1]],
  'Darius Garland': [[.473,.844],[.529,.692]],
- 'Baylor Scheierman': [[.430,1],[.545,1]],
+ 'Kenrich Williams': [[.450,.613],[.405,.600]],
+ 'Bennett Stirtz': [[.462,.875],[.488,.833]],
  'Jaylen Brown': [[.481,.714],[.273,0]],
  'Pelle Larsson': [[.491,.912],[.500,1]],
  "Day'Ron Sharpe": [[.547,.742],[.438,.722]],
