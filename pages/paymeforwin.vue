@@ -812,7 +812,7 @@ const weekNineScore = computed(() => ({left:weekNineRows.value.filter(r=>r.winne
     <section class="analysis-board wrap">
       <template v-if="!forecastOnly">
       <div class="analysis-heading"><div><p class="eyebrow ink">{{ combinedRange }} · COMBINED DATA</p><h2>全員九項戰力圖</h2></div><p>依 {{ currentWeeks.length }} 週累計數據排名，同值並列。FG% 和 FT% 用累計命中數除以出手數，TO 越低排名越前。</p></div>
-      <div class="analysis-method"><span>14 TEAMS</span><span>{{ currentWeeks.length }} WEEKS</span><span>9 CATEGORIES</span><span>14 RANK LEVELS</span><span>點雷達開啟完整名次</span></div>
+      <div class="analysis-method"><span>14 TEAMS</span><span>{{ currentWeeks.length }} WEEKS</span><span>9 CATEGORIES</span><span>14 RANK LEVELS</span><span>Week 8 為 Yahoo 暫定數據</span><span>點雷達開啟完整名次</span></div>
       <div class="analysis-grid">
         <article v-for="(player, playerIndex) in playerCards" :key="player.team" class="analysis-card" :class="{ active: isRankModalOpen && selectedTeam === player.team }" tabindex="0" role="button" :aria-pressed="isRankModalOpen && selectedTeam === player.team" @click="selectPlayer(player.team)" @keydown.enter="selectPlayer(player.team)" @keydown.space.prevent="selectPlayer(player.team)">
           <div class="analysis-card-head"><div><small>TEAM {{ String(playerIndex + 1).padStart(2, '0') }}</small><h3>{{ player.team }}</h3></div><b>{{ player.gp }}<em> GP</em></b></div>
