@@ -18,7 +18,7 @@ export const weekNineFei: WeekNinePlayer[] = [
  {name:'Obi Toppin',nba:'IND',pos:['SF','PF'],rank:201,season:[4.2,8.3,1.3,1.6,1.5,11.1,3.9,1.5,.4,.2,1],recent:[4.2,7.8,.6,.8,2,11,4,1.6,1.2,.4,1.4]},
  {name:'Nikola Jokić',nba:'DEN',pos:['C'],rank:6,season:[9.2,17.3,4.4,5.2,1.3,24,10.2,8.7,1.5,.8,3.8],recent:[8.8,17,5,6.3,1.3,24,7,8.2,1.3,.5,4.7]},
  {name:'Deni Avdija',nba:'POR',pos:['SG','SF','PF'],rank:102,season:[7.8,16.2,6,8.7,2.2,23.7,7.4,6.3,1,.5,3.7],recent:[7.4,17.8,6.2,9.6,2,23,8.4,7.4,1.2,.6,5]},
- {name:'Jalen Brunson',nba:'NYK',pos:['PG'],rank:78,out:true,season:[9,21,4.9,6.2,2.4,25.4,2.9,6,.8,.3,2.1],recent:[9.3,21.3,5.2,6.8,1.7,25.5,2,6.2,.8,.3,2.5]},
+ {name:'Jalen Brunson',nba:'NYK',pos:['PG'],rank:78,season:[9,21,4.9,6.2,2.4,25.4,2.9,6,.8,.3,2.1],recent:[9.3,21.3,5.2,6.8,1.7,25.5,2,6.2,.8,.3,2.5]},
 ]
 export const weekNineVic: WeekNinePlayer[] = [
  {name:'Donovan Mitchell',nba:'CLE',pos:['PG','SG'],rank:22,season:[9.2,18.8,4.3,5.4,2.6,25.3,4.4,5.2,1.6,.4,2.8],recent:[9.7,19.2,3.5,4.3,3.2,26,4.3,5.3,1.3,0,2.2]},
