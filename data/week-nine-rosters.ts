@@ -1,77 +1,40 @@
-// Yahoo league 16495, 2026-12-20 US. FGM, FGA, FTM, FTA, 3PM, PTS, REB, AST, ST, BLK, TO.
-// Schedule dates are Yahoo matchup dates (US); injury designation is a snapshot.
-export type WeekNinePlayer = { name:string; nba:string; pos:string[]; rank:number; season:number[]; recent:number[]; seasonPct?:number[]; recentPct?:number[]; out?:boolean }
-export const weekNineSchedules: Record<string, number[]> = {
- ORL:[21,23,26,27], UTA:[23,26,27], TOR:[22,23,26], HOU:[23,27], BKN:[21,23,26,27], SAS:[21,23,25,27], ATL:[23,26,27], LAC:[21,23,26,27], LAL:[21,23,25,27], CLE:[21,23,27], IND:[21,23,26,27], DEN:[21,23,25,27], POR:[21,23,26,27], NYK:[21,23,25,27], DET:[22,23,26,27], DAL:[22,23,26], PHI:[21,23,25,27], MIA:[21,23,25,27], MIL:[21,23,27], OKC:[22,23,25,27],
+// Yahoo league 16495 snapshot after US Dec 23. Values are FGM, FGA, FTM, FTA,
+// 3PM, PTS, REB, AST, ST, BLK, TO; remaining games follow Yahoo's daily lineups.
+export type WeekNinePlayer = { name:string; nba:string; pos:string[]; rank:number; season:number[]; recent:number[]; seasonPct:number[]; recentPct:number[]; games:number; scheduled:number; out?:boolean }
+export const weekNineSchedules: Record<string, number[]> = {}
+export const weekNineActual = {
+ left:[109,246,50,63,35,303,130,99,19,8,35],
+ right:[105,207,50,70,30,290,77,74,20,6,38],
 }
 export const weekNineFei: WeekNinePlayer[] = [
- {name:'Jalen Suggs',nba:'ORL',pos:['PG','SG'],rank:172,season:[4.6,11.3,1.9,2.6,1.7,12.9,5.7,4.7,1.4,.4,3.3],recent:[7.3,15.1,3.3,4.3,2.3,20.1,6.4,4.6,1.3,.4,3.6]},
- {name:'Brice Sensabaugh',nba:'UTA',pos:['SG','SF','PF'],rank:170,season:[4.6,9.7,1.1,1.3,2.1,12.4,3.9,1.8,.6,.3,1.5],recent:[6.5,12.7,1.8,2.3,2.8,17.7,6,1,.5,.2,1.5]},
- {name:'RJ Barrett',nba:'TOR',pos:['SG','SF','PF'],rank:229,season:[7.6,16.3,3.3,5.4,1.5,20.1,5.9,4.2,.4,.4,2.1],recent:[6,13.8,3.8,5.8,1.5,17.3,4.3,4,.5,0,2.5]},
- {name:'Tari Eason',nba:'HOU',pos:['SG','SF','PF'],rank:80,season:[4.2,8.4,1,1.2,1.2,10.6,5.9,1.7,1,1,1.4],recent:[5.2,8,.5,.8,1.7,12.5,5.8,1.5,1.2,1.5,1.5]},
- {name:'Julius Randle',nba:'BKN',pos:['PF'],rank:79,season:[7.8,15.9,5.6,6.7,1.8,22.9,6.3,4.3,1,.1,3.7],recent:[9,18,6.3,7,2.2,26.5,7.8,3.2,1.3,0,4.5]},
- {name:'Devin Vassell',nba:'SAS',pos:['SG','SF'],rank:54,season:[4.1,10,1.9,2.1,1.8,11.9,3.7,2.9,1.7,.6,.9],recent:[4.8,10.2,1.6,2.2,1.8,13,3,2.2,1.8,.8,1.4]},
- {name:'Max Strus',nba:'LAC',pos:['SF','PF'],rank:227,season:[2.7,7.6,.7,.8,2,8.1,4.1,2.8,.7,0,1.1],recent:[3.2,8.4,0,.2,2.4,8.8,4.6,1.2,.2,0,1]},
- {name:'Brook Lopez',nba:'LAC',pos:['C'],rank:121,season:[4.7,9.5,1.8,2.3,1.6,12.8,5,1.7,.5,.9,1.2],recent:[1.6,6,.8,1.2,.8,4.8,3.2,1.2,.6,1.2,.6]},
- {name:'Jarrett Allen',nba:'CLE',pos:['C'],rank:75,season:[4.9,7.7,2.8,4,.1,12.8,8.3,1.8,.7,1.2,1.4],recent:[4.2,6.7,2.7,3.8,0,11,7,2,.3,1.2,1.3]},
- {name:'Meleek Thomas',nba:'CLE',pos:['SG'],rank:137,season:[4.7,9.7,.5,.7,2.2,12,2.6,1.7,1.1,.2,1.1],recent:[4,8.3,1,1.3,1.8,10.8,2.5,1.3,.3,0,1]},
- {name:'Obi Toppin',nba:'IND',pos:['SF','PF'],rank:201,season:[4.2,8.4,1.2,1.5,1.6,11.3,4,1.5,.4,.2,1],recent:[4.5,8.2,.5,.7,2.3,11.8,4.5,1.7,1,.3,1.2]},
- {name:'Nikola Jokić',nba:'DEN',pos:['C'],rank:6,season:[9.2,17.3,4.4,5.2,1.3,24,10.2,8.7,1.5,.8,3.8],recent:[8.8,17,5,6.3,1.3,24,7,8.2,1.3,.5,4.7]},
- {name:'Deni Avdija',nba:'POR',pos:['SG','SF','PF'],rank:102,season:[7.8,16.2,6,8.7,2.2,23.7,7.4,6.3,1,.5,3.7],recent:[7.4,17.8,6.2,9.6,2,23,8.4,7.4,1.2,.6,5]},
- {name:'Ziaire Williams',nba:'LAL',pos:['SG','SF'],rank:169,season:[3,5.8,.8,1.1,1.7,8.6,2.7,1.5,1,.2,.6],recent:[2.2,4.4,.2,.2,1.2,5.8,3,1.2,.8,.4,1.2],seasonPct:[.524,.778],recentPct:[.500,1]},
- {name:'Jalen Brunson',nba:'NYK',pos:['PG'],rank:78,out:true,season:[9,21,4.9,6.2,2.4,25.4,2.9,6,.8,.3,2.1],recent:[9.3,21.3,5.2,6.8,1.7,25.5,2,6.2,.8,.3,2.5]},
+ {name:'Jalen Suggs',nba:'ORL',pos:['PG','SG'],rank:139,games:2,scheduled:2,season:[4.7,11.3,2.3,3,1.8,13.4,5.5,5.1,1.4,.4,3.2],recent:[7.3,15.4,4.4,5.4,2.4,21.4,6,6,1.1,.3,3.6],seasonPct:[.412,.780],recentPct:[.472,.816]},
+ {name:'RJ Barrett',nba:'TOR',pos:['SG','SF','PF'],rank:232,games:1,scheduled:1,season:[7.4,16.3,3.2,5.2,1.4,19.3,6.1,4.2,.6,.4,2.3],recent:[5.7,14.5,3.2,4.8,1.2,15.7,5.2,3.8,1,0,3.2],seasonPct:[.451,.621],recentPct:[.391,.655]},
+ {name:'Deni Avdija',nba:'POR',pos:['SG','SF','PF'],rank:117,games:2,scheduled:2,season:[7.7,16.3,5.9,8.6,2.1,23.3,7.4,6.3,1,.5,3.6],recent:[7,18.2,5.5,9.2,1.7,21.2,8,7.2,1.2,.5,4.3],seasonPct:[.470,.681],recentPct:[.385,.600]},
+ {name:'Brice Sensabaugh',nba:'UTA',pos:['SG','SF','PF'],rank:189,games:2,scheduled:2,season:[4.6,9.6,1,1.3,2.1,12.3,3.9,1.7,.6,.3,1.5],recent:[5.8,11.7,1.8,2.5,2.5,16,5.7,1,.5,.2,1.3],seasonPct:[.478,.795],recentPct:[.500,.733]},
+ {name:'Tari Eason',nba:'HOU',pos:['SG','SF','PF'],rank:87,games:1,scheduled:1,season:[4.2,8.5,1,1.2,1.2,10.7,5.8,1.7,1,1,1.4],recent:[5.5,9,.3,.5,2,13.3,5.3,1.8,1.5,1.7,1.5],seasonPct:[.500,.853],recentPct:[.611,.667]},
+ {name:'Julius Randle',nba:'BKN',pos:['PF'],rank:98,games:2,scheduled:2,season:[7.6,15.7,5.3,6.5,1.8,22.2,6.3,4.3,1,.1,3.6],recent:[8.3,16.6,4.3,5.4,2,22.9,7.4,3.4,.7,0,4],seasonPct:[.484,.814],recentPct:[.500,.789]},
+ {name:'Brook Lopez',nba:'LAC',pos:['C'],rank:107,games:2,scheduled:2,season:[4.8,9.5,1.8,2.4,1.8,13,4.9,1.6,.6,.9,1.1],recent:[3.2,7.3,1.2,1.5,1.8,9.3,2.8,1.2,.7,1,.5],seasonPct:[.502,.758],recentPct:[.432,.778]},
+ {name:'Nikola Jokić',nba:'DEN',pos:['C'],rank:5,games:1,scheduled:2,season:[9,17.1,4.3,5,1.3,23.6,10.1,8.9,1.5,.7,3.7],recent:[7.8,14.8,4.3,5.7,1.2,21.2,6.2,8.5,1.5,.3,4.3],seasonPct:[.529,.858],recentPct:[.528,.765]},
+ {name:'Jarrett Allen',nba:'CLE',pos:['C'],rank:63,games:1,scheduled:1,season:[4.9,7.6,2.9,4,.1,12.7,8.3,1.9,.7,1.3,1.3],recent:[3.9,6.3,2.9,4.3,0,10.6,7,1.9,.4,1.1,.9],seasonPct:[.636,.706],recentPct:[.614,.667]},
+ {name:'Devin Vassell',nba:'SAS',pos:['SG','SF'],rank:43,games:2,scheduled:2,season:[4.3,10.1,1.9,2.1,1.8,12.3,3.8,3,1.7,.5,.8],recent:[5.2,11,1.8,2.4,1.8,14,3.6,2.2,1.6,.2,.8],seasonPct:[.423,.867],recentPct:[.473,.750]},
+ {name:'Jalen Brunson',nba:'NYK',pos:['PG'],rank:82,games:2,scheduled:2,season:[9,21,4.9,6.2,2.4,25.4,2.9,6,.8,.3,2.1],recent:[8.2,20.4,5.4,7.2,1.4,23.2,1.8,6,.8,.4,2.4],seasonPct:[.428,.798],recentPct:[.402,.750]},
+ {name:'Obi Toppin',nba:'IND',pos:['SF','PF'],rank:197,games:2,scheduled:2,season:[4.3,8.3,1.2,1.5,1.6,11.3,4,1.6,.4,.2,1],recent:[4.7,8.2,0,0,2.3,11.7,4.3,2,1,.2,1],seasonPct:[.512,.789],recentPct:[.571,0]},
+ {name:'Nikola Vučević',nba:'ORL',pos:['C'],rank:304,games:2,scheduled:2,season:[1.8,4.6,.6,.7,.6,4.8,4.3,1.4,.2,.3,.5],recent:[2.4,6.3,.9,1.1,.6,6.3,6.4,2.3,.3,.1,.3],seasonPct:[.397,.824],recentPct:[.386,.750]},
+ {name:'Baylor Scheierman',nba:'BOS',pos:['SG','SF'],rank:212,games:1,scheduled:1,season:[2.3,5.4,.9,.9,1.4,6.9,4.4,1.6,.9,0,1.1],recent:[4.5,8.3,1.5,1.5,2.8,13.3,8.8,2.8,1,0,2.3],seasonPct:[.430,1],recentPct:[.545,1]},
 ]
 export const weekNineVic: WeekNinePlayer[] = [
- {name:'Donovan Mitchell',nba:'CLE',pos:['PG','SG'],rank:22,season:[9.2,18.8,4.3,5.4,2.6,25.3,4.4,5.2,1.6,.4,2.8],recent:[9.7,19.2,3.5,4.3,3.2,26,4.3,5.3,1.3,0,2.2]},
- {name:'Kevin Huerter',nba:'DET',pos:['SG','SF'],rank:197,season:[3.9,8.8,.9,1.2,1.3,10,3.1,3.1,.8,.7,1.7],recent:[4.4,9,.6,.6,1.4,10.8,2.8,3.4,1,.4,2.4]},
- {name:'Darius Garland',nba:'LAC',pos:['PG'],rank:139,season:[7,14.9,3.1,3.7,2.4,19.6,2.1,6.7,.7,.2,3.8],recent:[7.4,14,1.8,2.6,1.8,18.4,1.8,6.8,1.2,0,4.2]},
- {name:'Kenrich Williams',nba:'OKC',pos:['PF','C'],rank:194,season:[3.2,7.1,.7,1.1,1.6,8.7,4,1.6,.8,.3,.5],recent:[3.4,8.4,1.2,2,1.2,9.2,4,2.2,.6,.2,.6]},
- {name:'Bennett Stirtz',nba:'OKC',pos:['PG'],rank:191,season:[3,6.6,.8,.9,2,8.8,1.8,1.6,.8,.1,.4],recent:[4,8.2,1,1.2,2.4,11.4,2.8,2.2,1,0,.4]},
- {name:'Jaylen Brown',nba:'PHI',pos:['SG','SF','PF'],rank:99,season:[7.6,15.9,3.5,4.9,1.6,20.5,5.8,3.4,1.2,.4,2.2],recent:[3,11,0,0,0,6,3,2,0,0,1]},
- {name:'Pelle Larsson',nba:'MIA',pos:['SG','SF'],rank:163,season:[3.5,7.2,2.7,3,1.2,10.9,3,3.2,1.1,.1,2],recent:[3.8,7.6,3.2,3.2,.6,11.4,3.2,2.8,1.2,.2,1.8]},
- {name:"Day'Ron Sharpe",nba:'BKN',pos:['C'],rank:45,season:[3.4,6.3,1.8,2.4,.3,9,8.1,4,1.2,1.3,1.6],recent:[2.3,5.3,2.2,3,.2,7,10.5,3.8,1.5,1.5,1.3]},
- {name:'Ace Bailey',nba:'UTA',pos:['SF','PF'],rank:81,season:[5.7,12,1.1,1.5,1.7,14.2,5.4,2,1.1,.9,1.7],recent:[6.3,11.5,1.2,1.7,1.8,15.7,2.8,1.8,1,.5,.8]},
- {name:'Kyle Kuzma',nba:'MIL',pos:['SF','PF'],rank:231,season:[4.8,10.6,1.5,2.8,1.8,12.9,5,2.4,.7,.5,1.5],recent:[3.7,7.7,2.3,3.7,.7,10.3,2.3,2.3,0,.7,1]},
- {name:'Stephon Castle',nba:'SAS',pos:['PG','SG','SF'],rank:51,season:[6.2,14.2,3,3.9,2.4,17.8,5.4,6.9,1.2,.5,2.6],recent:[5.8,13.8,6,8.2,1.6,19.2,4.4,8.4,1.8,.8,3.2]},
- {name:'Naji Marshall',nba:'DAL',pos:['SG','SF','PF'],rank:185,season:[3.9,8.6,1.8,2.3,.9,10.5,2.5,2.9,1.6,.1,1.5],recent:[4.2,8,2.8,3.2,1,12.2,2.6,1.4,1.6,0,1.4]},
- {name:'Cameron Johnson',nba:'DEN',pos:['SF','PF'],rank:127,season:[4.3,9.9,1.5,1.9,2,12.1,3.4,2.3,1.3,.2,1.2],recent:[3.3,8,1.5,1.7,1.8,10,3.3,2.2,1.5,.5,.7]},
- {name:'Kevin Porter Jr.',nba:'ORL',pos:['PG','SG'],rank:256,season:[3.4,8,3,3.5,.9,10.6,3.6,2.3,.8,0,1.9],recent:[3.9,8.4,3.4,4,1,12.1,3.4,2.1,.9,0,2.1]},
+ {name:'Stephon Castle',nba:'SAS',pos:['PG','SG','SF'],rank:58,games:2,scheduled:2,season:[6.3,14.5,2.9,3.8,2.4,18,5.3,6.9,1.2,.5,2.7],recent:[6.8,16,3.8,5.8,2,19.5,4.2,8.8,1.8,.7,3.7],seasonPct:[.436,.763],recentPct:[.427,.657]},
+ {name:'Jaylen Brown',nba:'PHI',pos:['SG','SF','PF'],rank:110,games:2,scheduled:2,season:[7.7,16.1,3.7,5.3,1.6,20.7,5.7,3.3,1.2,.4,2.1],recent:[6,15,3,5.5,.5,15.5,3,2,.5,.5,1],seasonPct:[.481,.695],recentPct:[.400,.545]},
+ {name:'Darius Garland',nba:'LAC',pos:['PG'],rank:146,games:2,scheduled:2,season:[7.1,15.1,3,3.6,2.3,19.5,2.1,7,.7,.2,3.8],recent:[7.8,15.8,1.4,2.2,1.8,18.8,2.2,8,1,0,3.4],seasonPct:[.468,.845],recentPct:[.494,.636]},
+ {name:'Ace Bailey',nba:'UTA',pos:['SF','PF'],rank:83,games:2,scheduled:2,season:[5.8,12,1.1,1.5,1.8,14.5,5.4,1.9,1,.9,1.7],recent:[6.2,10.8,1.2,1.8,2.3,15.8,2.7,1.5,.8,.3,1],seasonPct:[.483,.756],recentPct:[.569,.636]},
+ {name:'Cameron Johnson',nba:'DEN',pos:['SF','PF'],rank:123,games:2,scheduled:2,season:[4.3,9.8,1.5,1.8,2,12.1,3.4,2.3,1.3,.2,1.2],recent:[4,8.7,1.5,1.7,2,11.5,3.3,2,1.3,.3,.5],seasonPct:[.443,.814],recentPct:[.462,.900]},
+ {name:'Pelle Larsson',nba:'MIA',pos:['SG','SF'],rank:173,games:1,scheduled:2,season:[3.6,7.3,2.7,3.1,1.2,11.2,3.4,3,1,.1,1.9],recent:[4.2,7.7,2.5,3.2,1,11.8,4,2.3,.7,.2,1.8],seasonPct:[.500,.870],recentPct:[.543,.789]},
+ {name:'Cameron Boozer',nba:'MEM',pos:['PF','C'],rank:52,games:2,scheduled:2,season:[5.4,12.9,3.8,4.3,1.7,16.2,9,5.1,.8,.8,3],recent:[3,9,5,6,0,11,6,2,0,1,2],seasonPct:[.414,.890],recentPct:[.333,.833]},
+ {name:'Kenrich Williams',nba:'OKC',pos:['PF','C'],rank:199,games:2,scheduled:2,season:[3.3,7.1,.7,1.1,1.6,8.9,4,1.5,.7,.3,.4],recent:[3.8,8,1,1.7,1.3,10,3.7,1.8,.5,.2,.5],seasonPct:[.466,.613],recentPct:[.479,.600]},
+ {name:"Day'Ron Sharpe",nba:'BKN',pos:['C'],rank:48,games:2,scheduled:2,season:[3.5,6.3,1.8,2.4,.3,9.1,8,3.9,1.2,1.2,1.6],recent:[2.8,5.8,2.2,3,.3,8.2,9.8,3.3,1.3,1.2,1.2],seasonPct:[.554,.742],recentPct:[.486,.722]},
+ {name:'Donovan Mitchell',nba:'CLE',pos:['PG','SG'],rank:21,games:1,scheduled:1,season:[9,18.7,4.4,5.4,2.6,25.1,4.3,5.2,1.6,.4,2.8],recent:[8.9,18.4,3.6,4.1,3.1,24.4,3.9,5,1.6,0,2.6],seasonPct:[.484,.810],recentPct:[.481,.862]},
+ {name:'Kevin Porter Jr.',nba:'ORL',pos:['PG','SG'],rank:252,games:1,scheduled:2,season:[3.2,8,3.4,4,.9,10.8,3.6,2.2,.9,0,1.8],recent:[3.9,9,4.3,4.9,1.1,13.1,3.3,2.1,1.1,0,2.1],seasonPct:[.403,.861],recentPct:[.429,.882]},
+ {name:'Kevin Huerter',nba:'DET',pos:['SG','SF'],rank:163,games:2,scheduled:2,season:[4,8.8,.9,1.1,1.4,10.1,3,3.1,.9,.7,1.6],recent:[4.6,8.9,.4,.4,1.4,11,2.7,3.6,1.1,.4,2],seasonPct:[.451,.750],recentPct:[.516,1]},
+ {name:'Kyle Kuzma',nba:'MIL',pos:['SF','PF'],rank:263,games:0,scheduled:1,season:[4.7,10.6,1.5,2.9,1.7,12.7,4.9,2.5,.7,.4,1.5],recent:[4,9.7,2.3,5,1,11.3,3.7,3.7,.3,.3,1],seasonPct:[.447,.528],recentPct:[.414,.467]},
+ {name:'Luguentz Dort',nba:'ATL',pos:['SG','SF'],rank:213,games:2,scheduled:2,season:[3.2,8.5,1.7,2.2,1.6,9.7,3.2,1.3,1.3,.2,.9],recent:[2.8,9.5,2.3,2.5,1.5,9.3,4.3,1.8,1.5,.3,.8],seasonPct:[.377,.804],recentPct:[.289,.900]},
 ]
-
-// Yahoo's displayed FG%/FT% use unrounded totals; per-game makes and
-// attempts above are rounded to one decimal and cannot reproduce them exactly.
-const yahooPercentages: Record<string, [number[], number[]]> = {
- 'Jalen Suggs': [[.409,.735],[.481,.767]],
- 'Brice Sensabaugh': [[.479,.816],[.513,.786]],
- 'RJ Barrett': [[.466,.619],[.436,.652]],
- 'Tari Eason': [[.500,.853],[.646,.600]],
- 'Julius Randle': [[.490,.830],[.500,.905]],
- 'Devin Vassell': [[.416,.862],[.471,.727]],
- 'Max Strus': [[.356,.875],[.381,0]],
- 'Brook Lopez': [[.496,.754],[.267,.667]],
- 'Jarrett Allen': [[.641,.710],[.625,.696]],
- 'Meleek Thomas': [[.478,.733],[.485,.800]],
- 'Obi Toppin': [[.507,.789],[.551,.750]],
- 'Nikola Jokić': [[.528,.858],[.520,.789]],
- 'Deni Avdija': [[.481,.693],[.416,.646]],
- 'Ziaire Williams': [[.524,.778],[.500,1]],
- 'Jalen Brunson': [[.428,.798],[.438,.756]],
- 'Donovan Mitchell': [[.489,.796],[.504,.808]],
- 'Kevin Huerter': [[.441,.750],[.489,1]],
- 'Darius Garland': [[.473,.844],[.529,.692]],
- 'Kenrich Williams': [[.450,.613],[.405,.600]],
- 'Bennett Stirtz': [[.462,.875],[.488,.833]],
- 'Jaylen Brown': [[.481,.714],[.273,0]],
- 'Pelle Larsson': [[.491,.912],[.500,1]],
- "Day'Ron Sharpe": [[.547,.742],[.438,.722]],
- 'Ace Bailey': [[.476,.767],[.551,.700]],
- 'Kyle Kuzma': [[.457,.545],[.478,.636]],
- 'Stephon Castle': [[.438,.771],[.420,.732]],
- 'Naji Marshall': [[.449,.768],[.525,.875]],
- 'Cameron Johnson': [[.434,.814],[.417,.900]],
- 'Kevin Porter Jr.': [[.422,.857],[.458,.857]],
-}
-for (const player of [...weekNineFei, ...weekNineVic]) {
-  const percentages = yahooPercentages[player.name]
-  if (percentages) [player.seasonPct, player.recentPct] = percentages
-}

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { canonicalTeam, currentWeekData, currentWeeks, latestCurrentWeek } from '../data/season-reports'
 import { weekEightFei, weekEightWinter } from '../data/week-eight-rosters'
-import { weekNineFei, weekNineVic, weekNineSchedules, type WeekNinePlayer } from '../data/week-nine-rosters'
+import { weekNineFei, weekNineVic, weekNineActual, type WeekNinePlayer } from '../data/week-nine-rosters'
 
 const route = useRoute()
 const forecastOnly = computed(() => route.query.view === 'forecast')
@@ -778,27 +778,34 @@ const weekEightRows = computed(() => categories.map((category,i) => {
 }))
 const weekEightScore = computed(() => ({left:weekEightRows.value.filter(r=>r.winner==='left').length,right:weekEightRows.value.filter(r=>r.winner==='right').length,tie:weekEightRows.value.filter(r=>r.winner==='tie').length}))
 
-// Full team schedules for all non-IL rostered players, including the bench.
+// Remaining player games follow the daily Yahoo lineups captured after Dec 23.
 const weekNineSource = ref<'season'|'last14'>('season')
 const weekNineDetail = ref<'left'|'right'|null>(null)
 const weekNineTeams = computed(() => {
-  const calc = (roster: WeekNinePlayer[]) => {
+  const calc = (roster: WeekNinePlayer[], actual: number[]) => {
     const players = roster.map(p => {
       // Brown's last-14-day sample contains only one game; use his season baseline.
       const useSeason = weekNineSource.value === 'season' || p.name === 'Jaylen Brown'
-      return { ...p, gp:p.out ? 0 : (weekNineSchedules[p.nba]?.length || 0), scheduled:weekNineSchedules[p.nba]?.length || 0, a:useSeason ? p.season : p.recent, pct:useSeason ? p.seasonPct : p.recentPct }
+      return { ...p, gp:p.out ? 0 : p.games, a:useSeason ? p.season : p.recent, pct:useSeason ? p.seasonPct : p.recentPct }
     })
     const sum = Array(11).fill(0) as number[]
     players.forEach(p => p.a.forEach((v,i) => { sum[i] += (p.pct && i === 0 ? p.pct[0]*p.a[1] : p.pct && i === 2 ? p.pct[1]*p.a[3] : v)*p.gp }))
-    return { players, gp:players.reduce((n,p) => n+p.gp,0), values:[sum[0]/sum[1],sum[2]/sum[3],...sum.slice(4)] }
+    const total = sum.map((value,i) => value + actual[i])
+    return { players, gp:players.reduce((n,p) => n+p.gp,0), remaining:sum, actual, values:[total[0]/total[1],total[2]/total[3],...total.slice(4)] }
   }
-  return { left:calc(weekNineFei), right:calc(weekNineVic) }
+  return { left:calc(weekNineFei,weekNineActual.left), right:calc(weekNineVic,weekNineActual.right) }
 })
 const weekNineRows = computed(() => categories.map((category,i) => {
   const left=weekNineTeams.value.left.values[i], right=weekNineTeams.value.right.values[i]
   const l=Number((i<2 ? left*100 : left).toFixed(1)), r=Number((i<2 ? right*100 : right).toFixed(1))
   const delta=i===8 ? r-l : l-r
-  return {category,left:i<2 ? `${l.toFixed(1)}%` : l.toFixed(1),right:i<2 ? `${r.toFixed(1)}%` : r.toFixed(1),winner:delta===0?'tie':delta>0?'left':'right',edge:delta===0?'平手':`${delta>0?'阿肥':'傻逼'} +${Math.abs(delta).toFixed(1)}${i<2?' 個百分點':''}`}
+  const detail = (team: typeof weekNineTeams.value.left) => {
+    const index = i < 2 ? i*2 : i+2
+    const current = i < 2 ? `${(team.actual[index]/team.actual[index+1]*100).toFixed(1)}%` : String(team.actual[index])
+    const remaining = i < 2 ? `${(team.remaining[index]/team.remaining[index+1]*100).toFixed(1)}%` : team.remaining[index].toFixed(1)
+    return { current, remaining }
+  }
+  return {category,left:i<2 ? `${l.toFixed(1)}%` : l.toFixed(1),right:i<2 ? `${r.toFixed(1)}%` : r.toFixed(1),leftDetail:detail(weekNineTeams.value.left),rightDetail:detail(weekNineTeams.value.right),winner:delta===0?'tie':delta>0?'left':'right',edge:delta===0?'平手':`${delta>0?'阿肥':'傻逼'} +${Math.abs(delta).toFixed(1)}${i<2?' 個百分點':''}`}
 }))
 const weekNineScore = computed(() => ({left:weekNineRows.value.filter(r=>r.winner==='left').length,right:weekNineRows.value.filter(r=>r.winner==='right').length,tie:weekNineRows.value.filter(r=>r.winner==='tie').length}))
 </script>
@@ -839,7 +846,7 @@ const weekNineScore = computed(() => ({left:weekNineRows.value.filter(r=>r.winne
       </section>
       </template>
       <section v-if="forecastOnly" class="projection-lab" aria-labelledby="projection-title">
-        <div class="projection-content" :class="{ obscured: forecastGate !== 'revealed' }"><div class="matchup-heading"><div><p class="eyebrow">WEEK 9 · MATCHUP FORECAST</p><h2 id="projection-title">阿肥 vs 傻逼｜本週戰力預測</h2></div><p>依非 IL 球員本週完整賽程乘以 Yahoo 場均預估；實際排陣與傷病會影響結果。</p></div><div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{active:weekNineSource==='season'}" @click="weekNineSource='season'">整季平均</button><button type="button" :class="{active:weekNineSource==='last14'}" @click="weekNineSource='last14'">最近 14 天平均</button></div></div><div class="matchup-games projection-games"><span>阿肥加班幹大事 · <b>{{ weekNineTeams.left.gp }}</b> 預估人次</span><em>WEEK 9</em><span>傻逼維特向前衝 · <b>{{ weekNineTeams.right.gp }}</b> 預估人次</span></div><div class="matchup-table-wrap"><table class="matchup-table projection-table"><thead><tr><th>項目</th><th>阿肥加班幹大事</th><th>傻逼維特向前衝</th><th>單項優勢</th></tr></thead><tbody><tr v-for="row in weekNineRows" :key="row.category"><th>{{ row.category }}</th><td :class="{ winner: row.winner === 'left' }">{{ row.left }}</td><td :class="{ winner: row.winner === 'right' }">{{ row.right }}</td><td>{{ row.edge }}</td></tr></tbody></table></div><div class="matchup-final projection-final"><span>預測對位</span><strong>{{ weekNineScore.left }}</strong><strong>{{ weekNineScore.right }}</strong><em aria-hidden="true"></em></div></div>
+        <div class="projection-content" :class="{ obscured: forecastGate !== 'revealed' }"><div class="matchup-heading"><div><p class="eyebrow">WEEK 9 · MATCHUP FORECAST</p><h2 id="projection-title">阿肥 vs 傻逼｜本週戰力預測</h2></div><p>目前成績加上剩餘先發場次的 Yahoo 場均預估；排陣與傷病會影響結果。</p></div><div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{active:weekNineSource==='season'}" @click="weekNineSource='season'">整季平均</button><button type="button" :class="{active:weekNineSource==='last14'}" @click="weekNineSource='last14'">最近 14 天平均</button></div></div><div class="matchup-games projection-games"><span>阿肥加班幹大事 · <b>{{ weekNineTeams.left.gp }}</b> 剩餘先發人次</span><em>WEEK 9</em><span>傻逼維特向前衝 · <b>{{ weekNineTeams.right.gp }}</b> 剩餘先發人次</span></div><div class="matchup-table-wrap"><table class="matchup-table projection-table"><thead><tr><th>項目</th><th>阿肥加班幹大事</th><th>傻逼維特向前衝</th><th>單項優勢</th></tr></thead><tbody><tr v-for="row in weekNineRows" :key="row.category"><th>{{ row.category }}</th><td :class="{ winner: row.winner === 'left' }">{{ row.left }}</td><td :class="{ winner: row.winner === 'right' }">{{ row.right }}</td><td>{{ row.edge }}</td></tr></tbody></table></div><div class="matchup-final projection-final"><span>預測對位</span><strong>{{ weekNineScore.left }}</strong><strong>{{ weekNineScore.right }}</strong><em aria-hidden="true"></em></div></div>
         <Transition name="forecast-unlock"><div v-if="forecastGate !== 'revealed'" :class="['forecast-gate', { wrong: forecastGate === 'wrong', correct: forecastGate === 'correct' }]" role="dialog" aria-label="未來戰力預測表解鎖"><template v-if="forecastGate !== 'correct'"><p class="forecast-label">未來戰力預測表</p><p class="forecast-kicker">FORECAST LOCKED · SEASON ORACLE</p><div v-if="forecastGate === 'wrong'" :key="`wrong-mark-${wrongAttempt}`" class="forecast-error-mark">×</div><h3>你認為這季 NBA 總冠軍球隊是哪一支？</h3><p class="forecast-copy">猜對，才有資格查看未來戰力預測。</p><div class="championship-options"><button v-for="team in championOptions" :key="team" type="button" :class="{ selected: championGuess === team }" @click="chooseChampion(team)">{{ team }}</button></div><p v-if="forecastGate === 'wrong'" :key="`wrong-copy-${wrongAttempt}`" class="forecast-error">預言錯誤。再猜一次。</p></template><template v-else><div class="forecast-success-mark">✓</div><p class="forecast-kicker">ORACLE VERIFIED</p><h3>正確答案。</h3><p class="forecast-copy">阿肥加班幹大事，解鎖未來戰力預測。</p></template></div></Transition>
       </section>
       <section v-if="false" class="sprint-lab" aria-labelledby="week-five-roster-title">
@@ -888,14 +895,14 @@ const weekNineScore = computed(() => ({left:weekNineRows.value.filter(r=>r.winne
         <p class="sprint-footnote">週六阿肥預估 5 人次、對手 2 人次；週日阿肥 9 人次、對手 9 人次。場次假設球員可上場並排入可計分位置；傷病、輪休與排陣變動都可能影響結果。命中率以命中／出手加權。</p>
       </section>
       <section v-if="forecastOnly" class="sprint-lab next-week-lab" aria-labelledby="week-nine-title">
-        <div class="sprint-heading"><div><p class="eyebrow">WEEK 9 · MATCHUP FORECAST</p><h2 id="week-nine-title">阿肥 vs 傻逼｜本週戰力推演</h2></div><p>美國時間 12/21–12/27，賽前預估。每位球員球隊賽程乘以 Yahoo 場均，比較九項數據。</p></div>
-        <div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{active:weekNineSource==='season'}" @click="weekNineSource='season'">整季平均</button><button type="button" :class="{active:weekNineSource==='last14'}" @click="weekNineSource='last14'">最近 14 天平均</button></div><p>台灣時間 12/21 查詢 Yahoo 場均；Jaylen Brown 近 14 天僅 1 場，兩種模式均以整季平均計算。</p></div>
-        <div class="sprint-status"><span><b>阿肥加班幹大事</b> · {{ weekNineTeams.left.gp }} 預估人次</span><strong>WEEK 9</strong><span><b>傻逼維特向前衝</b> · {{ weekNineTeams.right.gp }} 預估人次</span></div>
-        <div class="sprint-table-wrap"><table class="sprint-table"><thead><tr><th>項目</th><th>阿肥預估</th><th>傻逼預估</th><th>預測差距</th></tr></thead><tbody><tr v-for="row in weekNineRows" :key="row.category"><th>{{ row.category }}</th><td :class="{winner:row.winner==='left'}">{{ row.left }}</td><td :class="{winner:row.winner==='right'}">{{ row.right }}</td><td><span :class="['sprint-edge',row.winner]">{{ row.edge }}</span></td></tr></tbody></table></div>
+        <div class="sprint-heading"><div><p class="eyebrow">WEEK 9 · MATCHUP FORECAST</p><h2 id="week-nine-title">阿肥 vs 傻逼｜本週戰力推演</h2></div><p>截至美國時間 12/23，顯示目前成績、剩餘預估與最終預估。依 Yahoo 每日排陣計算。</p></div>
+        <div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{active:weekNineSource==='season'}" @click="weekNineSource='season'">整季平均</button><button type="button" :class="{active:weekNineSource==='last14'}" @click="weekNineSource='last14'">最近 14 天平均</button></div><p>台灣時間 12/24 查詢 Yahoo 場均；Jaylen Brown 近 14 天僅 2 場，兩種模式均以整季平均計算。Cameron Boozer 近 14 天僅 1 場。</p></div>
+        <div class="sprint-status"><span><b>阿肥加班幹大事</b> · {{ weekNineTeams.left.gp }} 剩餘先發人次</span><strong>WEEK 9</strong><span><b>傻逼維特向前衝</b> · {{ weekNineTeams.right.gp }} 剩餘先發人次</span></div>
+        <div class="sprint-table-wrap"><table class="sprint-table"><thead><tr><th>項目</th><th>阿肥預估</th><th>傻逼預估</th><th>預測差距</th></tr></thead><tbody><tr v-for="row in weekNineRows" :key="row.category"><th>{{ row.category }}</th><td :class="{winner:row.winner==='left'}"><strong>{{ row.left }}</strong><br><small>目前 {{ row.leftDetail.current }} · 剩餘 {{ row.leftDetail.remaining }}</small></td><td :class="{winner:row.winner==='right'}"><strong>{{ row.right }}</strong><br><small>目前 {{ row.rightDetail.current }} · 剩餘 {{ row.rightDetail.remaining }}</small></td><td><span :class="['sprint-edge',row.winner]">{{ row.edge }}</span></td></tr></tbody></table></div>
         <div class="sprint-result"><span>預測對位</span><strong>{{ weekNineScore.left }} : {{ weekNineScore.right }}<small v-if="weekNineScore.tie">（{{ weekNineScore.tie }} 項平手）</small></strong><b>{{ weekNineScore.left===weekNineScore.right?'平手':weekNineScore.left>weekNineScore.right?'阿肥 優勢':'傻逼 優勢' }}</b></div>
         <div class="projection-detail-tabs"><button type="button" @click="weekNineDetail=weekNineDetail==='left'?null:'left'">查看阿肥球員明細</button><button type="button" @click="weekNineDetail=weekNineDetail==='right'?null:'right'">查看傻逼球員明細</button></div>
-        <section v-if="weekNineDetail" class="projection-roster"><h3>{{ weekNineDetail==='left'?'阿肥':'傻逼' }} · 球員預估貢獻</h3><div class="projection-table-wrap"><table><thead><tr><th>球員</th><th>NBA</th><th>球隊賽程</th><th>納入場次</th><th>FG%</th><th>FT%</th><th>3PTM</th><th>PTS</th><th>REB</th><th>AST</th><th>ST</th><th>BLK</th><th>TO</th></tr></thead><tbody><tr v-for="p in weekNineTeams[weekNineDetail].players" :key="p.name"><th>{{ p.name }}{{ p.out?'（IL）':'' }}</th><td>{{ p.nba }}</td><td>{{ p.scheduled }}</td><td>{{ p.gp }}</td><td>{{ p.a[1] ? ((p.pct?.[0] ?? p.a[0]/p.a[1])*100).toFixed(1)+'%' : '—' }}</td><td>{{ p.a[3] ? ((p.pct?.[1] ?? p.a[2]/p.a[3])*100).toFixed(1)+'%' : '—' }}</td><td v-for="i in 7" :key="i">{{ (p.a[i+3]*p.gp).toFixed(1) }}</td></tr></tbody></table></div></section>
-        <p class="sprint-footnote">依要求計入雙方所有非 IL 球員的完整球隊賽程，包括板凳球員；Jalen Brunson 已放入 IL，不列入預估。新增 Max Strus 按快艇本週 4 場計算；Ziaire Williams 和 Obi Toppin 場均亦已更新。未扣除每日超額的場次，實際可計分人次可能較少。命中率依預估命中／出手加權；差距和勝負依畫面顯示的一位小數判定，傷病、排陣及球員異動都會改變結果。</p>
+        <section v-if="weekNineDetail" class="projection-roster"><h3>{{ weekNineDetail==='left'?'阿肥':'傻逼' }} · 球員預估貢獻</h3><div class="projection-table-wrap"><table><thead><tr><th>球員</th><th>NBA</th><th>剩餘球隊賽程</th><th>納入場次</th><th>FG%</th><th>FT%</th><th>3PTM</th><th>PTS</th><th>REB</th><th>AST</th><th>ST</th><th>BLK</th><th>TO</th></tr></thead><tbody><tr v-for="p in weekNineTeams[weekNineDetail].players" :key="p.name"><th>{{ p.name }}{{ p.out?'（IL）':'' }}</th><td>{{ p.nba }}</td><td>{{ p.scheduled }}</td><td>{{ p.gp }}</td><td>{{ p.a[1] ? ((p.pct?.[0] ?? p.a[0]/p.a[1])*100).toFixed(1)+'%' : '—' }}</td><td>{{ p.a[3] ? ((p.pct?.[1] ?? p.a[2]/p.a[3])*100).toFixed(1)+'%' : '—' }}</td><td v-for="i in 7" :key="i">{{ (p.a[i+3]*p.gp).toFixed(1) }}</td></tr></tbody></table></div></section>
+        <p class="sprint-footnote">目前成績截至美國時間 12/23；剩餘場次採 Yahoo 12/25–12/27 現有先發排陣，BN 或 IL 場次不計入，兩隊各 23 人次。週日 Jokić、Porter Jr.、Larsson 和 Kuzma 在板凳；調整排陣後預估會改變。FG% 與 FT% 依目前及預估命中、出手加權，剩餘百分比是預估命中率，不可直接相加。</p>
       </section>
     </section>
   </main>
