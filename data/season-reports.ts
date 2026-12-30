@@ -72,6 +72,15 @@ const weekEightMatchups = [
   { left: '卡店老闆的斑馬PSA10', leftScore: 3, right: '好吐魯斯', rightScore: 5 },
   { left: '螞蟻雄兵閃身步絕地大反擊', leftScore: 4, right: '尬電鮪魚', rightScore: 4 },
 ]
+const weekNineMatchups = [
+  { left:'阿肥加班幹大事', leftScore:7, right:'傻逼維特向前衝', rightScore:2 },
+  { left:'字母主委', leftScore:6, right:'螞蟻雄兵閃身步絕地大反擊', rightScore:3 },
+  { left:'浪子踢球', leftScore:4, right:'80年次男性', rightScore:5 },
+  { left:'Gyuumao', leftScore:4, right:'好吐魯斯', rightScore:5 },
+  { left:'卡店老闆的斑馬PSA10', leftScore:7, right:'ALOMAR', rightScore:2 },
+  { left:'哈利吸K', leftScore:5, right:'台北胯下大暖流艦隊', rightScore:4 },
+  { left:'Wintersoldier', leftScore:3, right:'尬電鮪魚', rightScore:6 },
+]
 
 const weekOneTeamStats = [
   { team: '阿肥加班幹大事', gp: 41, fgm: '214/447', ftm: '121/161', stats: ['.479', '.752', '47', '596', '195', '138', '41', '26', '81'] },
@@ -205,6 +214,24 @@ const weekEightTeamStats = [
   { team:'尬電鮪魚', gp:52, fgm:'233/541', ftm:'110/135', stats:['.431','.815','90','666','245','140','50','32','92'] },
 ]
 
+// Yahoo Week 9 final results, checked 2026-12-30 Taipei.
+const weekNineTeamStats = [
+  { team:'阿肥加班幹大事', gp:48, fgm:'234/534', ftm:'126/166', stats:['.438','.759','65','659','280','189','48','19','80'] },
+  { team:'傻逼維特向前衝', gp:48, fgm:'202/428', ftm:'95/128', stats:['.472','.742','61','560','182','129','38','15','73'] },
+  { team:'字母主委', gp:46, fgm:'220/439', ftm:'68/103', stats:['.501','.660','50','558','256','140','58','37','69'] },
+  { team:'螞蟻雄兵閃身步絕地大反擊', gp:51, fgm:'177/412', ftm:'94/113', stats:['.430','.832','62','510','163','146','41','18','81'] },
+  { team:'浪子踢球', gp:47, fgm:'207/388', ftm:'54/83', stats:['.534','.651','57','525','235','115','43','30','68'] },
+  { team:'80年次男性', gp:46, fgm:'238/551', ftm:'141/171', stats:['.432','.825','88','705','178','198','49','20','111'] },
+  { team:'Gyuumao', gp:41, fgm:'207/498', ftm:'152/186', stats:['.416','.817','62','628','239','155','30','27','82'] },
+  { team:'好吐魯斯', gp:46, fgm:'196/408', ftm:'68/81', stats:['.480','.840','67','527','219','121','47','22','61'] },
+  { team:'卡店老闆的斑馬PSA10', gp:48, fgm:'263/581', ftm:'139/184', stats:['.453','.755','78','743','279','172','37','25','73'] },
+  { team:'ALOMAR', gp:45, fgm:'202/481', ftm:'111/139', stats:['.420','.799','75','590','183','132','38','19','75'] },
+  { team:'哈利吸K', gp:48, fgm:'244/526', ftm:'146/187', stats:['.464','.781','93','727','273','161','45','24','101'] },
+  { team:'台北胯下大暖流艦隊', gp:46, fgm:'214/426', ftm:'124/148', stats:['.502','.838','65','617','253','109','35','33','73'] },
+  { team:'Wintersoldier', gp:44, fgm:'215/464', ftm:'121/145', stats:['.463','.834','59','610','190','125','42','44','69'] },
+  { team:'尬電鮪魚', gp:48, fgm:'243/518', ftm:'101/133', stats:['.469','.759','78','665','219','159','44','31','84'] },
+]
+
 export const currentWeekData = {
   '1': {
     label: 'WEEK 1 · FINAL', title: '開幕週結算，先記一筆', detail: '10/20–10/25 · 九項分類 · 14 隊完成首週交手', caption: 'WEEK 1 · 2026–27 TEAM STATS', status: '最終結果',
@@ -237,6 +264,10 @@ export const currentWeekData = {
   '8': {
     label: 'WEEK 8 · PROVISIONAL', title: '第八週完賽，戰報更新', detail: '12/14–12/20 · 九項分類 · Yahoo 尚待結算與數據修正', caption: 'WEEK 8 · 2026–27 TEAM STATS', status: '完賽暫定數據',
     stats: weekEightTeamStats, matchups: weekEightMatchups,
+  },
+  '9': {
+    label: 'WEEK 9 · FINAL', title: '第九週結算，戰報更新', detail: '12/21–12/27 · 九項分類 · 14 隊完賽', caption: 'WEEK 9 · 2026–27 TEAM STATS', status: '最終結果',
+    stats: weekNineTeamStats, matchups: weekNineMatchups,
   },
 } as const
 export const currentWeeks = Object.keys(currentWeekData) as (keyof typeof currentWeekData)[]
