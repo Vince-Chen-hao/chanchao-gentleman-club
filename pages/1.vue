@@ -1,6 +1,6 @@
 <template>
   <main class="private-forecast-page">
-    <iframe src="/paymeforwin?view=forecast&revision=week10-dec28-final" title="未來戰力預測與每週對戰" />
+    <iframe src="/paymeforwin?view=forecast&revision=week10-dec29-final" title="未來戰力預測與每週對戰" />
   </main>
 </template>
 
