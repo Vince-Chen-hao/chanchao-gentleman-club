@@ -2,6 +2,7 @@
 import { canonicalTeam, currentWeekData, currentWeeks, latestCurrentWeek } from '../data/season-reports'
 import { weekEightFei, weekEightWinter } from '../data/week-eight-rosters'
 import { weekTenFei, weekTenTaipei, weekTenActual, type WeekTenPlayer } from '../data/week-ten-rosters'
+import { weekElevenFei, weekElevenTuna } from '../data/week-eleven-rosters'
 
 const route = useRoute()
 const forecastOnly = computed(() => route.query.view === 'forecast')
@@ -807,6 +808,25 @@ const weekTenRows = computed(() => categories.map((category,i) => {
   return {category,left:i<2 ? `${l.toFixed(1)}%` : l.toFixed(1),right:i<2 ? `${r.toFixed(1)}%` : r.toFixed(1),leftDetail:detail(weekTenTeams.value.left),rightDetail:detail(weekTenTeams.value.right),winner:delta===0?'tie':delta>0?'left':'right',edge:delta===0?'平手':`${delta>0?'阿肥':'台北'} +${Math.abs(delta).toFixed(1)}${i<2?' 個百分點':''}`}
 }))
 const weekTenScore = computed(() => ({left:weekTenRows.value.filter(r=>r.winner==='left').length,right:weekTenRows.value.filter(r=>r.winner==='right').length,tie:weekTenRows.value.filter(r=>r.winner==='tie').length}))
+
+// Week 11 is a pre-match baseline: every non-IL rostered player's full team schedule.
+const weekElevenSource = ref<'season'|'last14'>('season')
+const weekElevenDetail = ref<'left'|'right'|null>(null)
+const weekElevenTeams = computed(() => {
+  const calc = (roster:WeekTenPlayer[]) => {
+    const players = roster.map(p => ({...p, gp:p.out ? 0 : p.games, a:weekElevenSource.value==='season'?p.season:p.recent, pct:weekElevenSource.value==='season'?p.seasonPct:p.recentPct}))
+    const sum = Array(11).fill(0) as number[]
+    players.forEach(p => p.a.forEach((v,i) => { sum[i] += (i===0?p.pct[0]*p.a[1]:i===2?p.pct[1]*p.a[3]:v)*p.gp }))
+    return { players, gp:players.reduce((n,p)=>n+p.gp,0), values:[sum[0]/sum[1],sum[2]/sum[3],...sum.slice(4)] }
+  }
+  return {left:calc(weekElevenFei),right:calc(weekElevenTuna)}
+})
+const weekElevenRows = computed(() => categories.map((category,i) => {
+  const l=Number((weekElevenTeams.value.left.values[i]*(i<2?100:1)).toFixed(1)), r=Number((weekElevenTeams.value.right.values[i]*(i<2?100:1)).toFixed(1))
+  const delta=(i===8?r-l:l-r)
+  return {category,left:i<2?`${l.toFixed(1)}%`:l.toFixed(1),right:i<2?`${r.toFixed(1)}%`:r.toFixed(1),winner:delta===0?'tie':delta>0?'left':'right',edge:delta===0?'平手':`${delta>0?'阿肥':'鮪魚'} +${Math.abs(delta).toFixed(1)}${i<2?' 個百分點':''}`}
+}))
+const weekElevenScore = computed(() => ({left:weekElevenRows.value.filter(r=>r.winner==='left').length,right:weekElevenRows.value.filter(r=>r.winner==='right').length,tie:weekElevenRows.value.filter(r=>r.winner==='tie').length}))
 </script>
 
 <template>
@@ -902,6 +922,16 @@ const weekTenScore = computed(() => ({left:weekTenRows.value.filter(r=>r.winner=
         <div class="projection-detail-tabs"><button type="button" @click="weekTenDetail=weekTenDetail==='left'?null:'left'">查看阿肥球員明細</button><button type="button" @click="weekTenDetail=weekTenDetail==='right'?null:'right'">查看台北球員明細</button></div>
         <section v-if="weekTenDetail" class="projection-roster"><h3>{{ weekTenDetail==='left'?'阿肥':'台北' }} · 球員預估貢獻</h3><div class="projection-table-wrap"><table><thead><tr><th>球員</th><th>NBA</th><th>剩餘球隊賽程</th><th>納入場次</th><th>FG%</th><th>FT%</th><th>3PTM</th><th>PTS</th><th>REB</th><th>AST</th><th>ST</th><th>BLK</th><th>TO</th></tr></thead><tbody><tr v-for="p in weekTenTeams[weekTenDetail].players" :key="p.name"><th>{{ p.name }}{{ p.out?'（IL）':'' }}</th><td>{{ p.nba }}</td><td>{{ p.scheduled }}</td><td>{{ p.gp }}</td><td>{{ p.a[1] ? ((p.pct?.[0] ?? p.a[0]/p.a[1])*100).toFixed(1)+'%' : '—' }}</td><td>{{ p.a[3] ? ((p.pct?.[1] ?? p.a[2]/p.a[3])*100).toFixed(1)+'%' : '—' }}</td><td v-for="i in 7" :key="i">{{ (p.a[i+3]*p.gp).toFixed(1) }}</td></tr></tbody></table></div></section>
         <p class="sprint-footnote">目前成績為美國 12/30 完賽累計；剩餘場次依 Yahoo 12/31–1/3 每日先發排陣。板凳當日不計分，若之後排入先發則計入；IL 不計。Bagley 與 Kalkbrenner 各計 3 場；Eason 和對方 Hayes 目前在 IL。FG% 與 FT% 依目前及預估命中／出手加權；場均和出手數已四捨五入，結果為估算。傷病及後續排陣變動會改變預測。</p>
+      </section>
+      <section v-if="forecastOnly" class="sprint-lab next-week-lab" aria-labelledby="week-eleven-title">
+        <div class="sprint-heading"><div><p class="eyebrow">WEEK 11 · NEXT MATCHUP</p><h2 id="week-eleven-title">阿肥 vs 尬電鮪魚｜下週戰力預測</h2></div><p>美國時間 1/4–1/10；依雙方目前陣容和各球隊賽程，以 Yahoo 場均估算九項數據。</p></div>
+        <div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{active:weekElevenSource==='season'}" @click="weekElevenSource='season'">整季平均</button><button type="button" :class="{active:weekElevenSource==='last14'}" @click="weekElevenSource='last14'">最近 14 天平均</button></div><p>台灣時間 12/31 晚間的名單與場均；Damian Lillard 近 14 天僅 1 場，近期預測樣本較少。</p></div>
+        <div class="sprint-status"><span><b>阿肥加班幹大事</b> · {{ weekElevenTeams.left.gp }} 預估人次</span><strong>WEEK 11</strong><span><b>尬電鮪魚</b> · {{ weekElevenTeams.right.gp }} 預估人次</span></div>
+        <div class="sprint-table-wrap"><table class="sprint-table"><thead><tr><th>項目</th><th>阿肥預估</th><th>鮪魚預估</th><th>預測差距</th></tr></thead><tbody><tr v-for="row in weekElevenRows" :key="row.category"><th>{{ row.category }}</th><td :class="{winner:row.winner==='left'}">{{ row.left }}</td><td :class="{winner:row.winner==='right'}">{{ row.right }}</td><td><span :class="['sprint-edge',row.winner]">{{ row.edge }}</span></td></tr></tbody></table></div>
+        <div class="sprint-result"><span>預測對位</span><strong>{{ weekElevenScore.left }} : {{ weekElevenScore.right }}<small v-if="weekElevenScore.tie">（{{ weekElevenScore.tie }} 項平手）</small></strong><b>{{ weekElevenScore.left===weekElevenScore.right?'平手':weekElevenScore.left>weekElevenScore.right?'阿肥 優勢':'鮪魚 優勢' }}</b></div>
+        <div class="projection-detail-tabs"><button type="button" @click="weekElevenDetail=weekElevenDetail==='left'?null:'left'">查看阿肥球員明細</button><button type="button" @click="weekElevenDetail=weekElevenDetail==='right'?null:'right'">查看鮪魚球員明細</button></div>
+        <section v-if="weekElevenDetail" class="projection-roster"><h3>{{ weekElevenDetail==='left'?'阿肥':'鮪魚' }} · 球員預估貢獻</h3><div class="projection-table-wrap"><table><thead><tr><th>球員</th><th>NBA</th><th>球隊賽程</th><th>納入場次</th><th>FG%</th><th>FT%</th><th>3PTM</th><th>PTS</th><th>REB</th><th>AST</th><th>ST</th><th>BLK</th><th>TO</th></tr></thead><tbody><tr v-for="p in weekElevenTeams[weekElevenDetail].players" :key="p.name"><th>{{ p.name }}{{ p.out?'（IL）':'' }}</th><td>{{ p.nba }}</td><td>{{ p.scheduled }}</td><td>{{ p.gp }}</td><td>{{ p.a[1] ? (p.pct[0]*100).toFixed(1)+'%' : '—' }}</td><td>{{ p.a[3] ? (p.pct[1]*100).toFixed(1)+'%' : '—' }}</td><td v-for="i in 7" :key="i">{{ (p.a[i+3]*p.gp).toFixed(1) }}</td></tr></tbody></table></div></section>
+        <p class="sprint-footnote">納入所有非 IL 球員，包括目前板凳，假設球員參加所屬球隊的每場比賽；不計 IL，且未扣除每日先發名額不足的場次，故預估人次可能多於實際可計分場次。FG% 與 FT% 以預估命中／出手加權，TO 越低越好；球員傷病、換人和排陣會改變結果。</p>
       </section>
     </section>
   </main>
