@@ -12,6 +12,7 @@ export type WeekTenPlayer = {
   pos?: string[]
   days?: number[]
   starts?: number[]
+  lockedDays?: number[]
   minutes?: number
   gp14?: number
   status?: string

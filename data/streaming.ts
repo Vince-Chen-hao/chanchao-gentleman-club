@@ -23,7 +23,7 @@ function active(roster: WeekTenPlayer[]): Player[] {
   return roster.filter(p => !p.out).map(p => {
     if (!p.pos || !p.days || !p.starts) throw new Error('Missing schedule for ' + p.name)
     return {
-      name: p.name, nba: p.nba, pos: p.pos, days: p.days, starts: p.starts,
+      name: p.name, nba: p.nba, pos: p.pos, days: p.days, starts: p.starts, lockedDays: p.lockedDays,
       stats: weighted(p.recent, p.recentPct), gp: p.gp14, minutes: p.minutes, status: p.status,
     }
   })

@@ -12,6 +12,8 @@ export type Player = {
   played?: number
   status?: string
   starts?: number[]
+  // A locked or in-progress game still contributes to the forecast.
+  lockedDays?: number[]
 }
 
 export type Input = {
@@ -25,7 +27,9 @@ export type Input = {
   changeDay?: number
 }
 
+export type Sit = { day: number, name: string }
 export type Scenario = {
+  sits?: Sit[]
   add?: Player
   drop?: Player
   projection: number[]
@@ -40,6 +44,8 @@ export type Scenario = {
   expected: number
   dist: number[]
 }
+
+export type BenchScenario = Scenario & { sits: Sit[] }
 
 export function cats(raw: number[]) {
   return [raw[1] ? raw[0] / raw[1] : 0, raw[3] ? raw[2] / raw[3] : 0, ...raw.slice(4)]
@@ -172,23 +178,28 @@ function eligible(p: Player, day: number) {
     && p.stats.length === 11 && p.stats.every(Number.isFinite)
 }
 
-export function analyze(input: Input, iterations = 10000) {
+// The interactive planner can price a custom lineup without repeating the search.
+export function analyze(input: Input, iterations = 10000, bench: { search?: boolean, custom?: Sit[] } = {}) {
   if (!Number.isSafeInteger(iterations) || iterations < 1) throw new RangeError('Expected a positive trial count')
   const { ours, theirs, actual, dates, changeDay = 0 } = input
   const games = new Map<string, ReturnType<typeof game>>()
 
-  function plan(roster: Player[], opponent: boolean, before?: Player[]) {
+  function plan(roster: Player[], opponent: boolean, before?: Player[], sit: Sit[] = []) {
     const projection = [...(opponent ? actual.right : actual.left)]
     const rows = new Set<number[]>()
     const daily = dates.map((date, day) => {
-      const { players, bench } = lineup(before && day < changeDay ? before : roster, day, opponent)
+      const slots = lineup(before && day < changeDay ? before : roster, day, opponent)
+      // Remove starts after resolving positions. An intentional vacancy must
+      // not silently pull in a different bench player and change the forecast.
+      const resting = sit.filter(s => s.day === day).map(s => s.name)
+      const players = slots.players.filter(p => !resting.includes(p.name))
       for (const p of players) {
         accumulate(projection, p.stats)
         const key = date + '/' + p.name
         if (!games.has(key)) games.set(key, game(p, key))
         rows.add(games.get(key)!.row)
       }
-      return { lineup: players.map(p => p.name), bench }
+      return { lineup: players.map(p => p.name), bench: [...slots.bench, ...resting] }
     })
     return { projection, daily, rows }
   }
@@ -211,6 +222,9 @@ export function analyze(input: Input, iterations = 10000) {
 
   const base = scenario(original)
   const changes: { result: Scenario, plus: number[][], minus: number[][] }[] = []
+  const options: Scenario[] = []
+  const benches: BenchScenario[] = []
+  let custom: BenchScenario | undefined
   const rostered = new Set([...ours, ...theirs].map(p => p.name))
   for (const add of input.market) {
     if (!eligible(add, changeDay) || rostered.has(add.name)) continue
@@ -218,15 +232,41 @@ export function analyze(input: Input, iterations = 10000) {
     for (const drop of ours.filter(p => input.drops.includes(p.name))) {
       const team = plan([...ours.filter(p => p !== drop), add], false, ours)
       if (!team.daily[changeDay]?.lineup.includes(add.name)) continue
+      const result = scenario(team, add, drop)
+      options.push(result)
       changes.push({
-        result: scenario(team, add, drop),
+        result,
         plus: [...team.rows].filter(r => !original.rows.has(r)),
         minus: [...original.rows].filter(r => !team.rows.has(r)),
       })
     }
   }
 
-  // Reuse both rosters' draws and only recalculate differences for each swap.
+  if (bench.search || bench.custom) {
+    const available = original.daily.flatMap(({ lineup }, day) =>
+      day < changeDay ? [] : lineup
+        .filter(name => !ours.find(p => p.name === name)?.lockedDays?.includes(day))
+        .map(name => ({ day, name })))
+    function evaluate(sits: Sit[]) {
+      const team = plan(ours, false, undefined, sits)
+      const result = { ...scenario(team), sits }
+      const minus = sits.map(s => games.get(dates[s.day] + '/' + s.name)!.row)
+      changes.push({ result, plus: [], minus })
+      return result
+    }
+    if (bench.custom) {
+      const requested = bench.custom
+      custom = evaluate(available.filter(a => requested.some(b => a.day === b.day && a.name === b.name)))
+    }
+    if (bench.search) {
+      for (let i = 0; i < available.length; i++) {
+        benches.push(evaluate([available[i]]))
+        for (let j = i + 1; j < available.length; j++) benches.push(evaluate([available[i], available[j]]))
+      }
+    }
+  }
+
+  // Reuse both rosters' draws and only recalculate differences for each option.
   const modified = Array(11).fill(0)
   for (let n = 0; n < iterations; n++) {
     for (const sample of games.values()) sample.draw()
@@ -243,8 +283,7 @@ export function analyze(input: Input, iterations = 10000) {
     }
   }
 
-  const options = changes.map(c => c.result)
-  for (const result of [base, ...options]) {
+  for (const result of [base, ...changes.map(c => c.result)]) {
     result.prob /= iterations
     result.draw /= iterations
     result.catProb = result.catProb.map(v => v / iterations)
@@ -254,6 +293,18 @@ export function analyze(input: Input, iterations = 10000) {
   }
   options.sort((a, b) => b.prob - a.prob || b.expected - a.expected)
   return {
-    base, options, opponent: rival.projection, opponentDays: rival.daily.map(d => d.lineup.length), iterations,
+    base, options, benches, custom, opponent: rival.projection, opponentDays: rival.daily.map(d => d.lineup.length), iterations,
   }
+}
+
+// A category-first plan is a trade-off, not necessarily the weekly winner.
+export function benchLeaders(benches: BenchScenario[], base: Scenario, opponent: number[],
+  target: number, protect: boolean) {
+  const kept = protect ? benches.filter(s => s.prob + .005 + 1e-9 >= base.prob &&
+    base.catProb.every((_, i) => compare(base.projection, opponent, i) <= 1e-9 ||
+      compare(s.projection, opponent, i) > 1e-9)) : benches
+  const rank = (a: BenchScenario, b: BenchScenario) =>
+    (target < 0 ? 0 : b.catProb[target] - a.catProb[target]) ||
+    b.prob - a.prob || b.expected - a.expected
+  return [1, 2].map(n => kept.filter(s => s.sits.length === n).sort(rank)[0]).filter(Boolean)
 }

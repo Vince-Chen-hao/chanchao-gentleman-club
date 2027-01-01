@@ -870,6 +870,7 @@ const weekElevenScore = computed(() => ({left:weekElevenRows.value.filter(r=>r.w
         <a href="#week-nine-title">本週戰力推演</a>
         <a href="#week-eleven-title">下週對戰</a>
         <a href="#pickups">自由市場補強</a>
+        <a href="#bench">板凳策略</a>
         <a href="#update-rules">更新與分析規則</a>
         <a href="#top-five">最佳五組 ↓</a>
       </div>

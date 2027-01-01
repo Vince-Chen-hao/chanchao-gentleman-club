@@ -12,6 +12,13 @@ const search = ref('')
 const priority = ref(0)
 const showAll = ref(false)
 const selected = ref('')
+const situations = [
+  { key: 'default', label: 'Yahoo 目前排陣' },
+  { key: 'out', label: 'O 缺陣' },
+  { key: 'rest', label: 'O、D 都缺陣' },
+  { key: 'all', label: 'O、D、Q 都缺陣' },
+  { key: 'full', label: '非 IL 全員可打，最多 11 人' },
+]
 const excluded: Record<string,string[]> = {
   default: [], out: ['O','OFS'], rest: ['O','OFS','D'], all: ['O','OFS','D','Q'],
 }
@@ -32,7 +39,7 @@ const injuries = computed(() => input.value.theirs
 // and filtering work on the same paired trials, without changing the baseline.
 const cache = new Map<string, ReturnType<typeof analyze>>()
 const report = computed(() => {
-  if (!cache.has(mode.value)) cache.set(mode.value, analyze(input.value))
+  if (!cache.has(mode.value)) cache.set(mode.value, analyze(input.value, 10000, { search: true }))
   return cache.get(mode.value)!
 })
 const base = computed(() => report.value.base)
@@ -144,16 +151,12 @@ function swing(s: Scenario, i: number) {
     <div class="situations">
       <label>{{ snapshot.opponent }}出賽情境
         <select v-model="mode">
-          <option value="default">Yahoo 目前排陣</option>
-          <option value="out">O 缺陣</option>
-          <option value="rest">O、D 都缺陣</option>
-          <option value="all">O、D、Q 都缺陣</option>
-          <option value="full">非 IL 全員可打，最多 11 人</option>
+          <option v-for="s in situations" :key="s.key" :value="s.key">{{ s.label }}</option>
         </select>
       </label>
       <p>{{ snapshot.opponent }}計入 <b>{{ report.opponentDays.reduce((a,b)=>a+b,0) }} 人次</b>。
         <template v-if="injuries">{{ injuries }}。</template>
-        這是排陣假設，傷病球員未必上場。切換情境只影響補強區和頁尾五組建議。
+        傷病球員未必上場。切換情境會同步更新補強分析、<a href="#bench">板凳策略</a>及頁尾五組建議。
       </p>
     </div>
     <p v-if="snapshot.lineupNote" class="action"><b>先發提醒</b>　{{ snapshot.lineupNote }}</p>
@@ -222,6 +225,7 @@ function swing(s: Scenario, i: number) {
     </details>
     <div class="flex foot"><span>Yahoo 資料快照　台灣 {{ snapshot.updated }}</span><span><a href="https://basketball.fantasysports.yahoo.com/nba/16495/matchup" target="_blank" rel="noopener">對戰頁 ↗</a>　<a href="https://basketball.fantasysports.yahoo.com/nba/16495/players" target="_blank" rel="noopener">查看自由市場 ↗</a></span></div>
   </section>
+  <BenchPlanner v-model="mode" :situations="situations" :input="input" :report="report" />
   <ForecastRules />
   <StreamingTopFive :ranked="ranked" :base="base" :remaining="snapshot.remaining" :dates="input.dates" @inspect="compareRecommendation" />
 </template>

@@ -18,12 +18,15 @@ const categories = [
 const views = ['九項比較', '球員貢獻', '每日排陣', '模擬分布']
 const view = ref(0)
 const isSwap = computed(() => !!props.pick.add && !!props.pick.drop)
+const isBench = computed(() => props.pick.sits !== undefined)
+const comparing = computed(() => isSwap.value || !!props.pick.sits?.length)
+const afterLabel = computed(() => isBench.value ? '調整後' : '換人後')
 
 function number(n: number, places = 1, sign = false) {
   const rounded = Number(n.toFixed(places))
   return (rounded < 0 ? '−' : sign && rounded > 0 ? '+' : '') + Math.abs(rounded).toFixed(places)
 }
-const percent = (rate: number) => number(rate * 100) + '%'
+const percent = (rate: number) => number(rate * 100, isBench.value ? 2 : 1) + '%'
 const pp = (rate: number) => number(rate * 100, 2, true)
 const color = (n: number) => n > 0 ? 'gain' : n < 0 ? 'cost' : 'neutral'
 function amount(value: number, i: number, signed = false) {
@@ -52,7 +55,7 @@ const rows = computed(() => {
     const chance = props.pick.catProb[i]
     return {
       i, code, name, before: before[i], after: after[i], opp: opp[i],
-      delta, benefit: delta * direction, margin,
+      delta, benefit: delta * direction, margin, beforeMargin: (before[i] - opp[i]) * direction,
       chance, swing: chance - props.base.catProb[i], tie: props.pick.catDraw[i],
     }
   })
@@ -78,7 +81,7 @@ const changes = computed(() => {
   )
   const opportunity = tight[0]
   const narrowLead = tight.find(r => r.margin > 0 && r !== opportunity)
-  if (!isSwap.value) {
+  if (!comparing.value) {
     return [
       ['勝負最接近', `${opportunity.name}預估${marginText(opportunity)}，單項勝率 ${percent(opportunity.chance)}。`],
       narrowLead
@@ -87,6 +90,16 @@ const changes = computed(() => {
     ]
   }
   const best = sorted[0], worst = sorted[sorted.length - 1]
+  if (isBench.value) {
+    const lost = rows.value.filter(r => r.beforeMargin > 1e-9 && r.margin <= 1e-9)
+    const leads = lost.length
+      ? `原先領先的項目中，${lost.map(r => r.code + ' 轉為' + marginText(r)).join('、')}。`
+      : props.base.wins ? `原先預估領先的 ${props.base.wins} 項仍領先。` : ''
+    return [
+      ['少上場的效益', (best.swing > 0 ? swingText(best) : '沒有單項勝率提升。') + `整週勝率 ${pp(props.pick.prob - props.base.prob)} 個百分點。`],
+      ['代價與風險', (worst.swing < 0 ? swingText(worst) : '未見單項勝率降低。') + leads],
+    ]
+  }
   const add = props.pick.add!, drop = props.pick.drop!
   const starts = counts(props.pick, add)
   const net = totalStarts(props.pick) - totalStarts(props.base)
@@ -103,6 +116,14 @@ const changes = computed(() => {
   ]
 })
 const playerRows = computed(() => {
+  if (isBench.value) {
+    return props.input.ours.flatMap(p => {
+      const starts = counts(props.base, p)
+      if (!comparing.value) return starts ? [{ p, label: '原先發', starts }] : []
+      const dates = props.pick.sits!.filter(s => s.name === p.name).map(s => props.input.dates[s.day])
+      return dates.length ? [{ p, label: dates.join('、') + ' 坐板凳', starts: dates.length }] : []
+    })
+  }
   if (!isSwap.value) {
     return props.input.ours.filter(p => props.input.drops.includes(p.name)).map(p => ({
       p, label: '可換', starts: counts(props.base, p),
@@ -119,9 +140,9 @@ function contribution(p: Player, i: number, games: number) {
   if (i > 1) return amount(p.stats[i+2] * games, i)
   return games > 0 && p.stats[i*2+1] > 0 ? amount(p.stats[i*2] / p.stats[i*2+1], i) : '—'
 }
-const outcomes = computed(() => [props.base, props.pick].slice(0, isSwap.value ? 2 : 1)
+const outcomes = computed(() => [props.base, props.pick].slice(0, comparing.value ? 2 : 1)
   .map((s, i) => ({
-    label: i ? '換人後' : '原陣容',
+    label: i ? afterLabel.value : '原陣容',
     result: [s.prob, s.draw, Math.max(0, 1 - s.prob - s.draw)],
   })))
 const peak = computed(() => Math.max(...props.base.dist, ...props.pick.dist, 0.01))
@@ -133,7 +154,7 @@ const pureCenters = computed(() => {
 </script>
 
 <template>
-  <section class="sc" aria-label="方案比較">
+  <section class="sc" :aria-label="isBench ? '板凳方案比較' : '方案比較'">
     <div class="sc-notes" aria-live="polite">
       <div v-for="([title, note], i) in changes" :key="i">
         <strong>{{ title }}</strong>
@@ -145,14 +166,14 @@ const pureCenters = computed(() => {
     </div>
 
     <div v-if="view === 0" class="sc-panel">
-      <div class="sc-rows" role="table" aria-label="阿肥與對手九項預估比較">
+      <div class="sc-rows" role="table" :aria-label="isBench ? '板凳安排九項預估比較' : '阿肥與對手九項預估比較'">
         <div class="sc-grid sc-top" role="row">
           <span role="columnheader">項目</span>
           <span role="columnheader">目前<br>阿肥 / 對手</span>
           <span role="columnheader">阿肥預估<br>原陣容</span>
-          <span role="columnheader">{{ isSwap ? '換人後' : '阿肥' }}<br>{{ isSwap ? '淨變化' : '剩餘貢獻' }}</span>
+          <span role="columnheader">{{ comparing ? afterLabel : '阿肥' }}<br>{{ comparing ? '淨變化' : '剩餘貢獻' }}</span>
           <span role="columnheader">對手預估<br>阿肥差距</span>
-          <span role="columnheader">單項勝率<span v-if="isSwap"> / 變化</span></span>
+          <span role="columnheader">單項勝率<span v-if="comparing"> / 變化</span></span>
         </div>
         <div v-for="r in rows" :key="r.code" class="sc-grid sc-row" role="row">
           <div class="sc-label" role="rowheader"><b>{{ r.code }}</b><small>{{ r.name }}</small></div>
@@ -165,8 +186,8 @@ const pureCenters = computed(() => {
             {{ amount(r.before, r.i) }}
           </div>
           <div class="sc-after" role="cell">
-            <small class="small-screen">{{ isSwap ? '換人後' : '剩餘貢獻' }}</small>
-            <template v-if="isSwap">
+            <small class="small-screen">{{ comparing ? afterLabel : '剩餘貢獻' }}</small>
+            <template v-if="comparing">
               <b>{{ amount(r.after, r.i) }}</b>
               <small :class="color(r.benefit)">{{ amount(r.delta, r.i, true) }}</small>
             </template>
@@ -182,21 +203,21 @@ const pureCenters = computed(() => {
           <div class="sc-odds" role="cell">
             <div>
               <b><span class="small-screen">勝率 </span>{{ percent(r.chance) }}</b>
-              <small v-if="isSwap" :class="color(r.swing)">{{ pp(r.swing) }} 個百分點</small>
+              <small v-if="comparing" :class="color(r.swing)">{{ pp(r.swing) }} 個百分點</small>
               <small v-else>平 {{ percent(r.tie) }}</small>
             </div>
             <div class="sc-track" aria-hidden="true">
               <i :style="{ width: percent(r.chance) }"></i>
               <i :style="{ width: percent(r.tie) }"></i>
-              <em v-if="isSwap" :style="{ left: percent(base.catProb[r.i]) }"></em>
+              <em v-if="comparing" :style="{ left: percent(base.catProb[r.i]) }"></em>
             </div>
-            <small v-if="isSwap" class="sc-breakdown">原 {{ percent(base.catProb[r.i]) }}　平 {{ percent(r.tie) }}</small>
+            <small v-if="comparing" class="sc-breakdown">原 {{ percent(base.catProb[r.i]) }}　平 {{ percent(r.tie) }}</small>
           </div>
         </div>
       </div>
       <p class="sc-explain">
         <span><i class="win"></i>贏</span><span><i class="draw"></i>平</span><span><i class="lose"></i>輸</span>
-        <span v-if="isSwap"><i class="marker"></i>原勝率</span>
+        <span v-if="comparing"><i class="marker"></i>原勝率</span>
         <span>TO 越少越好。命中率依總命中數與總出手數加權。</span>
       </p>
     </div>
@@ -207,14 +228,18 @@ const pureCenters = computed(() => {
           <div class="sc-person">
             <small>{{ label }} · {{ p.nba }} · {{ p.pos.join(' / ') }}</small>
             <h4>{{ p.name }}</h4>
-            <div>剩餘 {{ p.days.length }} 場，採計 {{ starts }} 場<span v-if="p.gp != null"> · 近 14 天出賽 {{ p.gp }} 場</span></div>
+            <div>
+              <template v-if="isBench && comparing">原計 {{ counts(base, p) }} 場，少上 {{ starts }} 場，仍計 {{ counts(pick, p) }} 場</template>
+              <template v-else>剩餘 {{ p.days.length }} 場，採計 {{ starts }} 場</template>
+              <span v-if="p.gp != null"> · 近 14 天出賽 {{ p.gp }} 場</span>
+            </div>
             <div v-if="p.played != null || p.minutes != null">
               <span v-if="p.played != null">球隊近 7 戰打 {{ p.played }} 場　</span>
               <span v-if="p.minutes != null">場均 {{ number(p.minutes) }} 分鐘</span>
             </div>
           </div>
           <table>
-            <thead><tr><th>項目</th><th>近 14 天場均</th><th>剩餘預計貢獻</th></tr></thead>
+            <thead><tr><th>項目</th><th>近 14 天場均</th><th>{{ isBench && comparing ? '本次扣除' : '剩餘預計貢獻' }}</th></tr></thead>
             <tbody>
               <tr v-for="([code], i) in categories" :key="code">
                 <th scope="row">{{ code }}</th>
@@ -225,19 +250,21 @@ const pureCenters = computed(() => {
           </table>
         </article>
       </div>
-      <p class="sc-explain">命中率下方為命中數 / 出手數。球員貢獻只算可計分的場次，九項比較另計入全隊排陣變化。</p>
+      <p v-if="isBench && !playerRows.length" class="sc-explain">本週已沒有可計分的先發場次。</p>
+      <p v-else-if="isBench && comparing" class="sc-explain">只扣除選定日期的預估數據。命中率下方是扣除的命中數 / 出手數，對全隊命中率的影響請看九項比較。</p>
+      <p v-else class="sc-explain">命中率下方為命中數 / 出手數。球員貢獻只算可計分的場次，九項比較另計入全隊排陣變化。</p>
     </div>
 
     <div v-else-if="view === 2" class="sc-panel">
       <div class="sc-head">
         <h4>剩餘可計分人次</h4>
-        <span>阿肥 {{ totalStarts(base) }}<template v-if="isSwap"> → {{ totalStarts(pick) }}</template>　對手 {{ opponentDays.reduce((sum, n) => sum + n, 0) }}</span>
+        <span>阿肥 {{ totalStarts(base) }}<template v-if="comparing"> → {{ totalStarts(pick) }}</template>　對手 {{ opponentDays.reduce((sum, n) => sum + n, 0) }}</span>
       </div>
       <div class="sc-days">
         <article v-for="(day, i) in pick.daily" :key="input.dates[i]">
           <div class="sc-cap">
             <b>{{ input.dates[i] }}</b>
-            <span>先發 <template v-if="isSwap">{{ base.daily[i].lineup.length }} → </template>{{ day.lineup.length }} / 11</span>
+            <span>先發 <template v-if="comparing">{{ base.daily[i].lineup.length }} → </template>{{ day.lineup.length }} / 11</span>
             <span>對手 {{ opponentDays[i] }} 人</span>
           </div>
           <p v-if="isSwap" class="sc-rotations">
@@ -252,10 +279,10 @@ const pureCenters = computed(() => {
           <p v-else>沒有先發出賽</p>
           <p v-if="day.bench.length" class="sc-bench">有賽未計分　{{ day.bench.join('、') }}</p>
           <p v-if="pureCenters[i] === 5" class="sc-bench">5 位純中鋒已用完 2 個 C 與 3 個 Util 名額。</p>
-          <p v-else-if="day.lineup.length === 11" class="sc-bench">先發已滿，再補人會排擠原有先發。</p>
+          <p v-else-if="day.lineup.length === 11 && !isBench" class="sc-bench">先發已滿，再補人會排擠原有先發。</p>
         </article>
       </div>
-      <p class="sc-explain">日期為 Yahoo 比賽日。每天最多 11 人，另受球員位置限制。綠底為新增先發，實際排陣仍需在 Yahoo 手動調整。</p>
+      <p class="sc-explain">日期為 Yahoo 比賽日。每天最多 11 人，另受球員位置限制。{{ isBench ? '坐板凳後空位不遞補' : '綠底為新增先發' }}，實際排陣仍需在 Yahoo 手動調整。</p>
     </div>
 
     <div v-else class="sc-panel">
@@ -269,20 +296,20 @@ const pureCenters = computed(() => {
       </div>
       <div class="sc-head">
         <h4>能贏幾項？</h4>
-        <span>平均拿下 {{ number(base.expected, 2) }}<template v-if="isSwap"> → {{ number(pick.expected, 2) }}</template> 項</span>
+        <span>平均拿下 {{ number(base.expected, 2) }}<template v-if="comparing"> → {{ number(pick.expected, 2) }}</template> 項</span>
       </div>
       <div class="sc-hist">
         <div class="sc-dist">
-          <span>勝項數</span><span></span><span>原陣容</span><span v-if="isSwap">換人後</span>
+          <span>勝項數</span><span></span><span>原陣容</span><span v-if="comparing">{{ afterLabel }}</span>
         </div>
         <div v-for="(rate, i) in pick.dist" :key="i" class="sc-dist" :class="{ mode: rate === Math.max(...pick.dist) }">
           <span>{{ i }} 項</span>
           <div aria-hidden="true">
             <i :style="{ width: percent(base.dist[i] / peak) }"></i>
-            <i v-if="isSwap" :style="{ width: percent(rate / peak) }"></i>
+            <i v-if="comparing" :style="{ width: percent(rate / peak) }"></i>
           </div>
           <span>{{ percent(base.dist[i]) }}</span>
-          <b v-if="isSwap">{{ percent(rate) }}</b>
+          <b v-if="comparing">{{ percent(rate) }}</b>
         </div>
       </div>
       <p class="sc-explain">勝項數只算贏下的項目。遇到單項平局，4 勝 3 敗 2 平也能贏得本週對戰。機率經四捨五入。</p>
