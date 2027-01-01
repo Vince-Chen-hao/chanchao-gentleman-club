@@ -1,7 +1,7 @@
 // From the project root on Node 24: node --test tests/streaming.test.mjs
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { analyze, benchLeaders, cats, rankSwaps } from '../utils/streaming.ts'
+import { analyze, benchLeaders, cats, opponentLineup, rankSwaps } from '../utils/streaming.ts'
 import { boardInput, candidates } from '../data/streaming.ts'
 
 const zeros = () => Array(11).fill(0)
@@ -74,6 +74,19 @@ test('top five keep the best odds tier together and respect the acquisition limi
   assert.deepEqual(rankSwaps(options, 3).slice(0,5).map(s=>s.id), [6,5,4,3,2])
   assert.deepEqual(rankSwaps(options, 0), [])
   assert.equal(rankSwaps(options.slice(0,2), 1).length, 2)
+})
+
+test('all opponent scenarios share the board and bench lineup, including injured starters in full mode', () => {
+  const roster = ['O','OFS','D','Q',undefined].map((status,i) =>
+    player('Opponent' + i, { status, starts: [0], days: [0,1] }))
+  roster.push(player('Extra center', { starts: [], days: [1] }))
+  for (const [mode, expected] of Object.entries({ default:[5,0], out:[3,0], rest:[2,0], all:[1,0], full:[5,5] })) {
+    const theirs = opponentLineup(roster, mode)
+    const result = analyze(input({ theirs }), 10, { search: true })
+    assert.deepEqual(result.opponentDays, expected)
+    assert.deepEqual(result.opponent, analyze(input({ theirs }), 10).opponent)
+  }
+  assert.deepEqual(roster[0].starts, [0])
 })
 
 test('position matching fills 11 places, preserves a flexible player and excludes overflow', () => {

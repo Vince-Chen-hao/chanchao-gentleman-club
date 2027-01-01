@@ -47,6 +47,17 @@ export type Scenario = {
 
 export type BenchScenario = Scenario & { sits: Sit[] }
 
+// Input already excludes IL. "full" overrides injuries and Yahoo's listed
+// starters; lineup() still enforces the position and daily start limits.
+export function opponentLineup(players: Player[], mode: string) {
+  if (mode === 'full') return players.map(p => ({ ...p, starts: p.days }))
+  const excluded: Record<string, string[]> = {
+    out: ['O','OFS'], rest: ['O','OFS','D'], all: ['O','OFS','D','Q'],
+  }
+  const unavailable = excluded[mode] ?? []
+  return players.map(p => p.status && unavailable.includes(p.status) ? { ...p, starts: [] } : p)
+}
+
 export function cats(raw: number[]) {
   return [raw[1] ? raw[0] / raw[1] : 0, raw[3] ? raw[2] / raw[3] : 0, ...raw.slice(4)]
 }

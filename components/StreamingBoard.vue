@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { boardInput, candidates, snapshot } from '../data/streaming'
-import { analyze, cats, rankSwaps, type Scenario } from '../utils/streaming'
+import { analyze, cats, opponentLineup, rankSwaps, type Scenario } from '../utils/streaming'
 
 const labels = ['FG%', 'FT%', '3PTM', 'PTS', 'REB', 'AST', 'ST', 'BLK', 'TO']
 const names = ['投籃命中率', '罰球命中率', '三分球', '得分', '籃板', '助攻', '抄截', '阻攻', '失誤']
@@ -19,17 +19,10 @@ const situations = [
   { key: 'all', label: 'O、D、Q 都缺陣' },
   { key: 'full', label: '非 IL 全員可打，最多 11 人' },
 ]
-const excluded: Record<string,string[]> = {
-  default: [], out: ['O','OFS'], rest: ['O','OFS','D'], all: ['O','OFS','D','Q'],
-}
 const input = computed(() => ({
   ...boardInput,
   market: snapshot.remaining > 0 ? boardInput.market : [],
-  theirs: boardInput.theirs.map(p => {
-    if (p.status && excluded[mode.value].includes(p.status)) return { ...p, starts: [] }
-    if (mode.value === 'full') return { ...p, starts: p.days }
-    return p
-  }),
+  theirs: opponentLineup(boardInput.theirs, mode.value),
 }))
 const injuries = computed(() => input.value.theirs
   .filter(p => p.status && p.days.length)
