@@ -45,6 +45,17 @@ export function cats(raw: number[]) {
   return [raw[1] ? raw[0] / raw[1] : 0, raw[3] ? raw[2] / raw[3] : 0, ...raw.slice(4)]
 }
 
+// Keep the same order in the interactive view, the daily report and the footer.
+export function rankSwaps(options: Scenario[], remaining: number) {
+  if (remaining < 1) return []
+  const best = options.reduce((n,s) => Math.max(n, s.prob), 0)
+  return [...options].sort((a,b) => {
+    if (a.prob >= best - .005 && b.prob >= best - .005)
+      return b.expected - a.expected || b.prob - a.prob
+    return b.prob - a.prob || b.expected - a.expected
+  })
+}
+
 const slots = ['PG', 'SG', 'G', 'SF', 'PF', 'F', 'C', 'C', 'Util', 'Util', 'Util']
 
 // Augmenting paths let a flexible starter move to another eligible slot.

@@ -3,6 +3,7 @@ import { canonicalTeam, currentWeekData, currentWeeks, latestCurrentWeek } from 
 import { weekEightFei, weekEightWinter } from '../data/week-eight-rosters'
 import { weekTenFei, weekTenTaipei, weekTenActual, type WeekTenPlayer } from '../data/week-ten-rosters'
 import { weekElevenFei, weekElevenTuna } from '../data/week-eleven-rosters'
+import { snapshot } from '../data/streaming'
 
 const route = useRoute()
 const props = defineProps<{ forecast?: boolean }>()
@@ -868,7 +869,8 @@ const weekElevenScore = computed(() => ({left:weekElevenRows.value.filter(r=>r.w
       <div v-if="forecastOnly" class="forecast-jumps">
         <a href="#week-nine-title">本週戰力推演</a>
         <a href="#week-eleven-title">下週對戰</a>
-        <a href="#pickups">自由市場補強 ↓</a>
+        <a href="#pickups">自由市場補強</a>
+        <a href="#top-five">最佳五組 ↓</a>
       </div>
       <section v-if="forecastOnly" class="projection-lab" aria-labelledby="projection-title">
         <div class="projection-content" :class="{ obscured: forecastGate !== 'revealed' }"><div class="matchup-heading"><div><p class="eyebrow">WEEK 10 · MATCHUP FORECAST</p><h2 id="projection-title">阿肥 vs 台北｜本週戰力預測</h2></div><p>目前成績加上剩餘先發場次的 Yahoo 場均預估；排陣與傷病會影響結果。</p></div><div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{active:weekTenSource==='season'}" @click="weekTenSource='season'">整季平均</button><button type="button" :class="{active:weekTenSource==='last14'}" @click="weekTenSource='last14'">最近 14 天平均</button></div></div><div class="matchup-games projection-games"><span>阿肥加班幹大事 · <b>{{ weekTenTeams.left.gp }}</b> 剩餘先發人次</span><em>WEEK 10</em><span>台北胯下大暖流艦隊 · <b>{{ weekTenTeams.right.gp }}</b> 剩餘先發人次</span></div><div class="matchup-table-wrap"><table class="matchup-table projection-table"><thead><tr><th>項目</th><th>阿肥加班幹大事</th><th>台北胯下大暖流艦隊</th><th>單項優勢</th></tr></thead><tbody><tr v-for="row in weekTenRows" :key="row.category"><th>{{ row.category }}</th><td :class="{ winner: row.winner === 'left' }">{{ row.left }}</td><td :class="{ winner: row.winner === 'right' }">{{ row.right }}</td><td>{{ row.edge }}</td></tr></tbody></table></div><div class="matchup-final projection-final"><span>預測對位</span><strong>{{ weekTenScore.left }}</strong><strong>{{ weekTenScore.right }}</strong><em aria-hidden="true"></em></div></div>
@@ -920,14 +922,14 @@ const weekElevenScore = computed(() => ({left:weekElevenRows.value.filter(r=>r.w
         <p class="sprint-footnote">週六阿肥預估 5 人次、對手 2 人次；週日阿肥 9 人次、對手 9 人次。場次假設球員可上場並排入可計分位置；傷病、輪休與排陣變動都可能影響結果。命中率以命中／出手加權。</p>
       </section>
       <section v-if="forecastOnly" class="sprint-lab next-week-lab" aria-labelledby="week-nine-title">
-        <div class="sprint-heading"><div><p class="eyebrow">WEEK 10 · MATCHUP FORECAST</p><h2 id="week-nine-title">阿肥 vs 台北｜本週戰力推演</h2></div><p>台灣 1/1 10:52 已完賽累計。截取時紐約對鳳凰城仍在進行，Brunson 與 Towns 各以一場完整預估計入。</p></div>
+        <div class="sprint-heading"><div><p class="eyebrow">WEEK {{ snapshot.week }} · MATCHUP FORECAST</p><h2 id="week-nine-title">阿肥 vs {{ snapshot.opponent }}｜本週戰力推演</h2></div><p>台灣 {{ snapshot.updated }} 更新。{{ snapshot.pendingNote }}</p></div>
         <div class="forecast-source week-six-source"><span>預測數據來源</span><div><button type="button" :class="{active:weekTenSource==='season'}" @click="weekTenSource='season'">整季平均</button><button type="button" :class="{active:weekTenSource==='last14'}" @click="weekTenSource='last14'">最近 14 天平均</button></div><p>台灣時間 12/31 20:40 查詢 Yahoo 場均與排陣；可切換整季或最近 14 天場均。</p></div>
         <div class="sprint-status"><span><b>阿肥加班幹大事</b> · {{ weekTenTeams.left.gp }} 剩餘先發人次</span><strong>WEEK 10</strong><span><b>台北胯下大暖流艦隊</b> · {{ weekTenTeams.right.gp }} 剩餘先發人次</span></div>
         <div class="sprint-table-wrap"><table class="sprint-table"><thead><tr><th>項目</th><th>阿肥預估</th><th>台北預估</th><th>預測差距</th></tr></thead><tbody><tr v-for="row in weekTenRows" :key="row.category"><th>{{ row.category }}</th><td :class="{winner:row.winner==='left'}"><strong>{{ row.left }}</strong><br><small>目前 {{ row.leftDetail.current }} · 剩餘 {{ row.leftDetail.remaining }}</small></td><td :class="{winner:row.winner==='right'}"><strong>{{ row.right }}</strong><br><small>目前 {{ row.rightDetail.current }} · 剩餘 {{ row.rightDetail.remaining }}</small></td><td><span :class="['sprint-edge',row.winner]">{{ row.edge }}</span></td></tr></tbody></table></div>
         <div class="sprint-result"><span>預測對位</span><strong>{{ weekTenScore.left }} : {{ weekTenScore.right }}<small v-if="weekTenScore.tie">（{{ weekTenScore.tie }} 項平手）</small></strong><b>{{ weekTenScore.left===weekTenScore.right?'平手':weekTenScore.left>weekTenScore.right?'阿肥 優勢':'台北 優勢' }}</b></div>
         <div class="projection-detail-tabs"><button type="button" @click="weekTenDetail=weekTenDetail==='left'?null:'left'">查看阿肥球員明細</button><button type="button" @click="weekTenDetail=weekTenDetail==='right'?null:'right'">查看台北球員明細</button></div>
         <section v-if="weekTenDetail" class="projection-roster"><h3>{{ weekTenDetail==='left'?'阿肥':'台北' }} · 球員預估貢獻</h3><div class="projection-table-wrap"><table><thead><tr><th>球員</th><th>NBA</th><th>剩餘球隊賽程</th><th>納入場次</th><th>FG%</th><th>FT%</th><th>3PTM</th><th>PTS</th><th>REB</th><th>AST</th><th>ST</th><th>BLK</th><th>TO</th></tr></thead><tbody><tr v-for="p in weekTenTeams[weekTenDetail].players" :key="p.name"><th>{{ p.name }}{{ p.out?'（IL）':'' }}</th><td>{{ p.nba }}</td><td>{{ p.scheduled }}</td><td>{{ p.gp }}</td><td>{{ p.a[1] ? ((p.pct?.[0] ?? p.a[0]/p.a[1])*100).toFixed(1)+'%' : '—' }}</td><td>{{ p.a[3] ? ((p.pct?.[1] ?? p.a[2]/p.a[3])*100).toFixed(1)+'%' : '—' }}</td><td v-for="i in 7" :key="i">{{ (p.a[i+3]*p.gp).toFixed(1) }}</td></tr></tbody></table></div></section>
-        <p class="sprint-footnote">美國 12/31 已結束的比賽列入累計，紐約場不重複加計即時數據。1/1–1/3 假設阿肥把有比賽的球員排進可計分位置，包含 1/1 的 Suggs、Vassell。台北按 Yahoo 現有先發，含兩位 D，板凳 Curry、Hayes 和雙方 IL 不計。命中率按命中及出手加權。</p>
+        <p class="sprint-footnote">{{ snapshot.lineupNote }} {{ snapshot.opponent }}按 Yahoo 目前排陣計入先發，含傷病未定球員，雙方 IL 不計。可在下方切換傷病情境。命中率按命中及出手加權。</p>
       </section>
       <section v-if="forecastOnly" class="sprint-lab next-week-lab" aria-labelledby="week-eleven-title">
         <div class="sprint-heading"><div><p class="eyebrow">WEEK 11 · NEXT MATCHUP</p><h2 id="week-eleven-title">阿肥 vs 尬電鮪魚｜下週戰力預測</h2></div><p>美國時間 1/4–1/10；依雙方目前陣容和各球隊賽程，以 Yahoo 場均估算九項數據。</p></div>

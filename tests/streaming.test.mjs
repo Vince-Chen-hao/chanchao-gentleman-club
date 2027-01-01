@@ -1,7 +1,7 @@
 // From the project root on Node 24: node --test tests/streaming.test.mjs
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { analyze, cats } from '../utils/streaming.ts'
+import { analyze, cats, rankSwaps } from '../utils/streaming.ts'
 import { boardInput, candidates } from '../data/streaming.ts'
 
 const zeros = () => Array(11).fill(0)
@@ -47,6 +47,10 @@ test('a pickup cannot erase a locked game or add an earlier game', () => {
 })
 
 test('published data is complete and the optimizer only releases permitted players', () => {
+  assert.equal(boardInput.actual.left.length, 11)
+  assert.equal(boardInput.actual.right.length, 11)
+  assert.equal(new Set(boardInput.dates).size, boardInput.dates.length)
+  assert.ok(candidates.every(p => p.log.length === 7 && p.vs.length === p.days.length))
   for (const p of [...boardInput.ours, ...boardInput.theirs, ...candidates]) {
     assert.equal(p.stats.length, 11)
     assert.ok(p.stats.every(n => Number.isFinite(n) && n >= 0))
@@ -62,6 +66,14 @@ test('published data is complete and the optimizer only releases permitted playe
     assert.ok(s.daily.every(d => d.lineup.length <= 11))
     assert.deepEqual(s.daily.slice(0,boardInput.changeDay), base.daily.slice(0,boardInput.changeDay))
   }
+})
+
+test('top five keep the best odds tier together and respect the acquisition limit', () => {
+  const options = [.70,.71,.72,.73,.74,.75].map((prob,i) => ({ prob, expected: 5, id: i }))
+  options.push({ prob: .747, expected: 6, id: 6 })
+  assert.deepEqual(rankSwaps(options, 3).slice(0,5).map(s=>s.id), [6,5,4,3,2])
+  assert.deepEqual(rankSwaps(options, 0), [])
+  assert.equal(rankSwaps(options.slice(0,2), 1).length, 2)
 })
 
 test('position matching fills 11 places, preserves a flexible player and excludes overflow', () => {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { boardInput, candidates, snapshot } from '../data/streaming'
-import { analyze, cats, type Scenario } from '../utils/streaming'
+import { analyze, cats, rankSwaps, type Scenario } from '../utils/streaming'
 
 const labels = ['FG%', 'FT%', '3PTM', 'PTS', 'REB', 'AST', 'ST', 'BLK', 'TO']
 const names = ['投籃命中率', '罰球命中率', '三分球', '得分', '籃板', '助攻', '抄截', '阻攻', '失誤']
@@ -12,15 +12,21 @@ const search = ref('')
 const priority = ref(0)
 const showAll = ref(false)
 const selected = ref('')
+const excluded: Record<string,string[]> = {
+  default: [], out: ['O','OFS'], rest: ['O','OFS','D'], all: ['O','OFS','D','Q'],
+}
 const input = computed(() => ({
   ...boardInput,
+  market: snapshot.remaining > 0 ? boardInput.market : [],
   theirs: boardInput.theirs.map(p => {
-    if (mode.value === 'rest' && p.status === 'D') return { ...p, starts: [] }
-    if (mode.value === 'full' || (mode.value === 'questionable' && p.status === 'Q'))
-      return { ...p, starts: p.days }
+    if (p.status && excluded[mode.value].includes(p.status)) return { ...p, starts: [] }
+    if (mode.value === 'full') return { ...p, starts: p.days }
     return p
   }),
 }))
+const injuries = computed(() => input.value.theirs
+  .filter(p => p.status && p.days.length)
+  .map(p => p.name + '（' + p.status + '）' + p.starts?.length + ' 場').join('、'))
 
 // Only re-run simulations for a different opponent lineup. Sorting, selections
 // and filtering work on the same paired trials, without changing the baseline.
@@ -45,17 +51,7 @@ const category = computed(() => priority.value - 4)
 const close = computed(() => base.value.catProb.map((p, i) => ({i, gap:Math.abs(2*p + base.value.catDraw[i] - 1)}))
   .sort((a,b) => a.gap-b.gap)[0].i)
 const eligibleCount = computed(() => new Set(report.value.options.map(s => s.add?.name)).size)
-const ranked = computed(() => {
-  const all = report.value.options
-  // Win odds within half a percentage point are too close to rely on alone.
-  // Use category wins to distinguish similar chances of a matchup victory.
-  const best = all[0]?.prob ?? 0
-  return [...all].sort((a,b) => {
-    if (a.prob >= best - .005 && b.prob >= best - .005)
-      return b.expected - a.expected || b.prob - a.prob
-    return b.prob - a.prob || b.expected - a.expected
-  })
-})
+const ranked = computed(() => rankSwaps(report.value.options, snapshot.remaining))
 const best = computed(() => ranked.value[0])
 const recommend = computed(() => !!best.value && snapshot.remaining > 0 && best.value.prob - base.value.prob >= .05)
 const choices = computed(() => {
@@ -86,6 +82,12 @@ function clear() {
   dropFilter.value = ''
   selected.value = ''
   showAll.value = false
+}
+async function compareRecommendation(s: Scenario) {
+  // Footer picks are global for the active injury scenario, regardless of filters.
+  clear()
+  await nextTick()
+  inspect(s, true)
 }
 const colorOf = (s: Scenario) => sign(s.prob-base.value.prob)
 function swing(s: Scenario, i: number) {
@@ -118,7 +120,7 @@ function swing(s: Scenario, i: number) {
             {{ signed(best.expected-base.expected,2) }}。
             <template v-if="!recommend">未達建議動用額度的 5 個百分點。</template>
           </p>
-          <p v-else>本輪沒有符合條件且能排進先發的球員。</p>
+          <p v-else>{{ snapshot.remaining ? '本輪沒有符合條件且能排進先發的球員。' : '本週新增額度已用完。' }}</p>
         </div>
         <div class="metrics">
           <div><small>原陣容預測</small><strong>{{ score(base) }}</strong></div>
@@ -140,28 +142,28 @@ function swing(s: Scenario, i: number) {
     </div>
 
     <div class="situations">
-      <label>台北出賽情境
+      <label>{{ snapshot.opponent }}出賽情境
         <select v-model="mode">
           <option value="default">Yahoo 目前排陣</option>
-          <option value="rest">Martin、Gafford 皆缺陣</option>
-          <option value="questionable">Curry 也上場</option>
-          <option value="full">Curry、Hayes 都回歸</option>
+          <option value="out">O 缺陣</option>
+          <option value="rest">O、D 都缺陣</option>
+          <option value="all">O、D、Q 都缺陣</option>
+          <option value="full">非 IL 全員可打，最多 11 人</option>
         </select>
       </label>
-      <p>台北計入 <b>{{ report.opponentDays.reduce((a,b)=>a+b,0) }} 人次</b>。
-        <template v-if="mode === 'rest'">兩名 D 各扣 2 場，板凳不遞補。</template>
-        <template v-else>Martin、Gafford 標示 D，按先發各計 2 場。{{ mode === 'default' ? '板凳 Curry（Q）、Hayes（O）暫不計。' : mode === 'full' ? '另假設 Curry 打 1 場、Hayes 打 2 場。' : '另假設 Curry 打 1 場。' }}</template>
-        情境只影響補強區。
+      <p>{{ snapshot.opponent }}計入 <b>{{ report.opponentDays.reduce((a,b)=>a+b,0) }} 人次</b>。
+        <template v-if="injuries">{{ injuries }}。</template>
+        這是排陣假設，傷病球員未必上場。切換情境只影響補強區和頁尾五組建議。
       </p>
     </div>
-    <p class="action"><b>先發提醒</b>　{{ snapshot.lineupNote }}</p>
+    <p v-if="snapshot.lineupNote" class="action"><b>先發提醒</b>　{{ snapshot.lineupNote }}</p>
     <div id="pickup-ranks" class="flex list-title">
       <h3>補強排行榜</h3>
       <span>{{ eligibleCount }} 位候選人　×　{{ input.drops.length }} 位可換球員　·　{{ report.options.length }} 組可行方案</span>
     </div>
     <p class="criteria">限 {{ snapshot.effective }} 有比賽、狀態正常的 FA。球隊最近 7 場至少出賽 5 場，近 14 天場均嚴格超過 17 分鐘。</p>
     <div class="filters">
-      <label>可換出的球員<select v-model="dropFilter"><option value="">全部三人</option><option v-for="d in input.drops" :key="d">{{ d }}</option></select></label>
+      <label>可換出的球員<select v-model="dropFilter"><option value="">全部可換球員</option><option v-for="d in input.drops" :key="d">{{ d }}</option></select></label>
       <label>優先目標<select v-model="priority"><option v-for="(v,i) in priorities" :key="v" :value="i">{{ v }}</option></select></label>
       <label>尋找候選人<input v-model="search" type="search" placeholder="球員、球隊或位置"></label>
       <button type="button" class="reset" @click="clear">重設</button>
@@ -208,7 +210,7 @@ function swing(s: Scenario, i: number) {
         </div>
       </div>
       <StreamComparison :input="input" :pick="pick" :base="base" :opponent="report.opponent" :opponent-days="report.opponentDays" />
-      <div class="flex actions"><a href="#pickup-ranks">↑ 回補強排行榜</a></div>
+      <div class="flex actions"><a href="#pickup-ranks">↑ 回補強排行榜</a><a href="#top-five">查看最佳五組 ↓</a></div>
     </div>
     <details class="rules">
       <summary>計算方式、排除名單與資料限制</summary>
@@ -220,6 +222,7 @@ function swing(s: Scenario, i: number) {
     </details>
     <div class="flex foot"><span>Yahoo 資料快照　台灣 {{ snapshot.updated }}</span><span><a href="https://basketball.fantasysports.yahoo.com/nba/16495/matchup" target="_blank" rel="noopener">對戰頁 ↗</a>　<a href="https://basketball.fantasysports.yahoo.com/nba/16495/players" target="_blank" rel="noopener">查看自由市場 ↗</a></span></div>
   </section>
+  <StreamingTopFive :ranked="ranked" :base="base" :remaining="snapshot.remaining" :dates="input.dates" @inspect="compareRecommendation" />
 </template>
 
 <style scoped>
