@@ -222,6 +222,7 @@ function swing(s: Scenario, i: number) {
     </details>
     <div class="flex foot"><span>Yahoo 資料快照　台灣 {{ snapshot.updated }}</span><span><a href="https://basketball.fantasysports.yahoo.com/nba/16495/matchup" target="_blank" rel="noopener">對戰頁 ↗</a>　<a href="https://basketball.fantasysports.yahoo.com/nba/16495/players" target="_blank" rel="noopener">查看自由市場 ↗</a></span></div>
   </section>
+  <ForecastRules />
   <StreamingTopFive :ranked="ranked" :base="base" :remaining="snapshot.remaining" :dates="input.dates" @inspect="compareRecommendation" />
 </template>
 
